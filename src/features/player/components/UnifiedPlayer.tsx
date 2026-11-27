@@ -294,7 +294,7 @@ export default function UnifiedPlayer() {
   const seekPreviewOverlay =
     gestureSeekPreviewTime !== null ? (
       <div className="pointer-events-none absolute top-3 left-3 z-[160]">
-        <div className="rounded-md border border-white/15 bg-black/65 px-2.5 py-1.5 text-xs text-white shadow-lg backdrop-blur-sm">
+        <div className="rounded-md border border-border/60 bg-popover px-2.5 py-1.5 text-xs text-popover-foreground">
           预览 {formatDurationLabel(gestureSeekPreviewTime)}
         </div>
       </div>
@@ -302,11 +302,11 @@ export default function UnifiedPlayer() {
   const volumeOverlay =
     gestureVolumeLevel !== null ? (
       <div className="pointer-events-none absolute top-3 left-1/2 z-[160] w-[min(52vw,300px)] -translate-x-1/2">
-        <div className="rounded-full border border-white/15 bg-black/70 px-2.5 py-2 shadow-lg backdrop-blur-sm">
-          <div className="mb-1 text-center text-xs text-white">{Math.round(gestureVolumeLevel * 100)}%</div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
+        <div className="rounded-full border border-border/60 bg-popover px-2.5 py-2">
+          <div className="mb-1 text-center text-xs text-popover-foreground">{Math.round(gestureVolumeLevel * 100)}%</div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-white transition-[width] duration-75"
+              className="h-full rounded-full bg-primary transition-[width] duration-75"
               style={{ width: `${Math.round(gestureVolumeLevel * 100)}%` }}
             />
           </div>
@@ -844,7 +844,7 @@ export default function UnifiedPlayer() {
       if (art.video) {
         art.video.style.objectFit = 'contain'
         art.video.style.objectPosition = 'center center'
-        art.video.style.background = '#000'
+        art.video.style.background = 'var(--background)'
       }
 
       let existingHistory: ViewingHistoryItem | undefined
@@ -1520,16 +1520,16 @@ export default function UnifiedPlayer() {
       <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-3">
           {error && (
-            <div className="rounded-lg border border-red-400/35 bg-red-500/10 px-3 py-2 text-sm text-red-500">
+            <div className="rounded-lg border border-destructive/35 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
             </div>
           )}
 
-          <section className="relative overflow-hidden rounded-lg border border-border/60 bg-black/95 shadow-lg">
+          <section className="relative overflow-hidden rounded-lg border border-border/60 bg-popover">
             <div
               id="player"
               ref={containerRef}
-              className="aspect-video min-h-[180px] w-full bg-black sm:h-[clamp(240px,56vw,74vh)] sm:min-h-[220px] sm:aspect-auto [&_.art-video-player]:!h-full [&_.art-video-player]:!w-full [&_.artplayer-app]:!h-full [&_.artplayer-app]:!w-full [&_video]:!h-full [&_video]:!w-full"
+              className="aspect-video min-h-[180px] w-full bg-popover sm:h-[clamp(240px,56vw,74vh)] sm:min-h-[220px] sm:aspect-auto [&_.art-video-player]:!h-full [&_.art-video-player]:!w-full [&_.artplayer-app]:!h-full [&_.artplayer-app]:!w-full [&_video]:!h-full [&_video]:!w-full"
             />
             {seekPreviewOverlay &&
               (playerOverlayContainer
@@ -1540,20 +1540,20 @@ export default function UnifiedPlayer() {
             {shouldShowOverlayNotices && (
               <div className="pointer-events-none absolute top-3 right-3 z-30 flex max-w-[min(92vw,420px)] flex-col items-end gap-2">
                 {shouldShowMatchingNotice && (
-                  <div className="pointer-events-auto w-[min(86vw,320px)] overflow-hidden rounded-md border border-amber-300/35 bg-black/68 shadow-lg backdrop-blur-sm">
-                    <div className="flex items-center gap-2 px-3 py-2 text-xs text-white">
-                      <span className="inline-flex size-3.5 animate-spin rounded-full border border-amber-200 border-t-transparent" />
+                  <div className="pointer-events-auto w-[min(86vw,320px)] overflow-hidden rounded-md border border-primary/35 bg-popover">
+                    <div className="flex items-center gap-2 px-3 py-2 text-xs text-popover-foreground">
+                      <span className="inline-flex size-3.5 animate-spin rounded-full border border-primary border-t-transparent" />
                       <span className="truncate">{matchingNoticeText}</span>
                     </div>
                   </div>
                 )}
 
                 {shouldShowBetterSourceNotice && bestSourceOption && (
-                  <div className="pointer-events-auto w-[min(90vw,360px)] overflow-hidden rounded-md border border-emerald-300/35 bg-black/72 shadow-lg backdrop-blur-sm">
-                    <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-white">
+                  <div className="pointer-events-auto w-[min(90vw,360px)] overflow-hidden rounded-md border border-primary/35 bg-popover">
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-popover-foreground">
                       <div className="min-w-0">
                         <p className="truncate text-[12px] font-semibold">匹配到更优结果</p>
-                        <p className="mt-0.5 truncate text-[11px] text-white/80">
+                        <p className="mt-0.5 truncate text-[11px] text-popover-foreground/80">
                           {bestSourceOption.sourceName}（{bestSourceOption.bestScore} 分）
                         </p>
                       </div>
@@ -1568,7 +1568,7 @@ export default function UnifiedPlayer() {
                         </Button>
                         <button
                           type="button"
-                          className="text-white/70 transition-colors hover:text-white"
+                          className="text-popover-foreground/70 transition-colors hover:text-popover-foreground"
                           aria-label="关闭更优匹配提示"
                           onClick={dismissBetterSourceNotice}
                         >
@@ -1576,9 +1576,9 @@ export default function UnifiedPlayer() {
                         </button>
                       </div>
                     </div>
-                    <div className="h-0.5 border-t border-white/12 bg-white/20">
+                    <div className="h-0.5 border-t border-border/30 bg-muted">
                       <div
-                        className="h-full bg-emerald-400 transition-[width] ease-linear"
+                        className="h-full bg-primary transition-[width] ease-linear"
                         style={{
                           width: `${betterNoticeProgress}%`,
                           transitionDuration: `${BETTER_SOURCE_NOTICE_DURATION}ms`,
@@ -1591,12 +1591,12 @@ export default function UnifiedPlayer() {
                 {transientNotices.map(notice => (
                   <div
                     key={notice.id}
-                    className="pointer-events-auto w-[min(78vw,340px)] overflow-hidden rounded-md border border-white/15 bg-black/65 shadow-lg backdrop-blur-sm"
+                    className="pointer-events-auto w-[min(78vw,340px)] overflow-hidden rounded-md border border-border/60 bg-popover"
                   >
-                    <div className="px-3 py-1.5 text-xs text-white">{notice.message}</div>
-                    <div className="h-0.5 bg-white/20">
+                    <div className="px-3 py-1.5 text-xs text-popover-foreground">{notice.message}</div>
+                    <div className="h-0.5 bg-muted">
                       <div
-                        className="h-full bg-red-500 transition-[width] ease-linear"
+                        className="h-full bg-destructive transition-[width] ease-linear"
                         style={{
                           width: `${notice.progress}%`,
                           transitionDuration: `${notice.duration}ms`,
@@ -1608,8 +1608,8 @@ export default function UnifiedPlayer() {
               </div>
             )}
             {isDetailRefreshing && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
-                <div className="flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-sm text-white">
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-popover/80">
+                <div className="flex items-center gap-2 rounded-full bg-popover px-3 py-1.5 text-sm text-popover-foreground">
                   <Spinner size="sm" />
                   正在切换资源...
                 </div>
