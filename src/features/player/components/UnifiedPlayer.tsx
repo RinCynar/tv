@@ -1542,7 +1542,9 @@ export default function UnifiedPlayer() {
                 {shouldShowMatchingNotice && (
                   <div className="pointer-events-auto w-[min(86vw,320px)] overflow-hidden rounded-md border border-primary/35 bg-popover">
                     <div className="flex items-center gap-2 px-3 py-2 text-xs text-popover-foreground">
-                      <span className="inline-flex size-3.5 animate-spin rounded-full border border-primary border-t-transparent" />
+                      <span className="inline-flex size-3.5 overflow-hidden rounded-full bg-primary/20">
+                        <span className="bg-primary h-full w-full animate-[morph-loading_1.5s_infinite_ease-in-out]" />
+                      </span>
                       <span className="truncate">{matchingNoticeText}</span>
                     </div>
                   </div>
