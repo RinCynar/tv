@@ -211,16 +211,23 @@
   }
 }
 
-/* 进度条无限循环动画 */
-@keyframes progress-indeterminate {
-  0% {
-    transform: translateX(-100%) scaleX(0.2);
+/* Shape-morphing loading animation */
+@keyframes morph-loading {
+  0%, 100% {
+    border-radius: 50% 50% 50% 50%;
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    transform: scale(1.1) rotate(90deg);
   }
   50% {
-    transform: translateX(0%) scaleX(0.4);
+    border-radius: 50% 50% 50% 50%;
+    transform: scale(0.9) rotate(180deg);
   }
-  100% {
-    transform: translateX(100%) scaleX(0.2);
+  75% {
+    border-radius: 70% 30% 30% 70% / 70% 70% 30% 30%;
+    transform: scale(1.1) rotate(270deg);
   }
 }
 
