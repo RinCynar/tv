@@ -150,7 +150,7 @@ export function SearchHubInput({
             )}
             <Button
               disabled={inputValue.length === 0}
-              className="dark:bg-accent dark:hover:bg-accent/80 h-11 w-20 rounded-full rounded-l-none bg-gray-200 hover:bg-gray-300"
+              className="bg-accent hover:bg-accent/80 h-11 w-20 rounded-full rounded-l-none"
               onClick={() => handleSearch(inputValue)}
             >
               <Search className="text-primary" size={20} />

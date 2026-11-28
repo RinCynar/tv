@@ -19,16 +19,16 @@ interface SourceStatusBadgeProps {
  * 计算源完成状态指示器颜色
  */
 function getIndicatorColor(successfulCount: number, total: number): string {
-  // 红色：没有任何源成功
+  // 破坏性：没有任何源成功
   if (successfulCount === 0) {
-    return 'bg-red-500'
+    return 'bg-destructive'
   }
-  // 绿色：全部源成功
+  // 系统强调：全部源成功
   if (successfulCount >= total) {
-    return 'bg-green-500'
+    return 'bg-mod-system'
   }
-  // 黄色：有源成功，但也有源失败
-  return 'bg-amber-500'
+  // 轮廓强调：有源成功，但也有源失败
+  return 'bg-mod-profile'
 }
 
 /**
@@ -95,7 +95,7 @@ export function SourceStatusBadge({
           >
             {/* 添加一个透明的桥接区域，连接 Badge 和 Tooltip */}
             <div className="absolute bottom-full left-0 right-0 h-2" />
-            <div className="bg-popover/95 backdrop-blur-sm text-popover-foreground border rounded-lg shadow-xl p-3 min-w-[200px]">
+            <div className="bg-popover text-popover-foreground border border-border rounded-lg p-3 min-w-[200px]">
               <div className="space-y-1.5 text-sm">
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">总源数</span>
@@ -103,13 +103,13 @@ export function SourceStatusBadge({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">成功</span>
-                  <span className="font-medium text-green-600 dark:text-green-400">
+                  <span className="font-medium text-mod-system">
                     {successfulCount}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">失败</span>
-                  <span className="font-medium text-red-600 dark:text-red-400">
+                  <span className="font-medium text-destructive">
                     {total - successfulCount}
                   </span>
                 </div>
