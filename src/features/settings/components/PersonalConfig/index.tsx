@@ -76,7 +76,7 @@ export default function PersonalConfig() {
               },
               {
                 label: '恢复默认配置',
-                className: 'text-red-600 focus:text-red-600 focus:bg-red-50',
+                className: 'text-destructive focus:text-destructive focus:bg-destructive/10',
                 onClick: () => setConfirmRestoreOpen(true),
               },
             ]}

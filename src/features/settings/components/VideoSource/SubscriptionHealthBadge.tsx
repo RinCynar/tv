@@ -9,10 +9,10 @@ interface SubscriptionHealthBadgeProps {
 const STATUS_COLORS: Record<HealthStatus, string> = {
   idle: '',
   testing: '',
-  online: 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400',
-  offline: 'border-red-500/30 text-red-600 dark:text-red-400',
-  timeout: 'border-amber-500/30 text-amber-600 dark:text-amber-400',
-  error: 'border-red-500/30 text-red-600 dark:text-red-400',
+  online: 'border-mod-system/30 text-mod-system',
+  offline: 'border-destructive/30 text-destructive',
+  timeout: 'border-mod-profile/30 text-mod-profile',
+  error: 'border-destructive/30 text-destructive',
 }
 
 const STATUS_LABELS: Record<HealthStatus, string> = {

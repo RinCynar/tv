@@ -19,14 +19,14 @@ export default function SideBar({
         <div
           key={module.id}
           className={`relative z-10 flex h-12 cursor-pointer items-center gap-2 rounded-lg p-3 transition-colors duration-300 ${
-            activeId === module.id ? 'text-white' : 'text-gray-500 hover:text-gray-700'
+            activeId === module.id ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
           } ${module.id === 'about_project' ? 'md:mt-auto' : ''}`}
           onClick={() => onSelect(module.id)}
         >
           {activeId === module.id && (
             <motion.div
               layoutId="sidebar-active-bg"
-              className="absolute inset-0 -z-10 rounded-lg bg-zinc-600/80 shadow-xl/30 shadow-zinc-900 backdrop-blur-xl"
+              className="absolute inset-0 -z-10 rounded-lg bg-primary"
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
             />
           )}

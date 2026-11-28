@@ -61,7 +61,7 @@ export default function ThemeSettings() {
                 {isActive ? (
                   <motion.span
                     layoutId="theme-mode-indicator"
-                    className="bg-background absolute inset-0 -z-10 rounded-full shadow-sm"
+                    className="bg-background absolute inset-0 -z-10 rounded-full"
                     transition={{
                       type: 'spring',
                       stiffness: 400,

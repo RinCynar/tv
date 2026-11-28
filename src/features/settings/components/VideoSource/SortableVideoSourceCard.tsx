@@ -34,7 +34,7 @@ export default function SortableVideoSourceCard({
       style={style}
       className={cn(
         'group relative flex items-center gap-1',
-        isDragging && 'z-10 rounded-lg opacity-80 shadow-lg',
+        isDragging && 'z-10 rounded-lg opacity-80',
       )}
     >
       <button

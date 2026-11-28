@@ -274,7 +274,7 @@ export default function VideoSourceEditDialog({
               <Button
                 variant="ghost"
                 type="button"
-                className="mr-auto text-red-600 hover:text-red-500"
+                className="mr-auto text-destructive hover:text-destructive/80"
                 onClick={() => setConfirmDeleteOpen(true)}
               >
                 删除

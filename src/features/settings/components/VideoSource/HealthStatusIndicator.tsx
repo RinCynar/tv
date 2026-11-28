@@ -14,19 +14,19 @@ interface HealthStatusIndicatorProps {
 const STATUS_DOT_COLORS: Record<HealthStatus, string> = {
   idle: '',
   testing: '',
-  online: 'bg-emerald-500',
-  offline: 'bg-red-500',
-  timeout: 'bg-amber-500',
-  error: 'bg-red-500',
+  online: 'bg-mod-system',
+  offline: 'bg-destructive',
+  timeout: 'bg-mod-profile',
+  error: 'bg-destructive',
 }
 
 const STATUS_TEXT_COLORS: Record<HealthStatus, string> = {
   idle: '',
   testing: '',
   online: '',
-  offline: 'text-red-600 dark:text-red-400',
-  timeout: 'text-amber-600 dark:text-amber-400',
-  error: 'text-red-600 dark:text-red-400',
+  offline: 'text-destructive',
+  timeout: 'text-mod-profile',
+  error: 'text-destructive',
 }
 
 const STATUS_LABELS: Record<HealthStatus, string> = {
@@ -39,15 +39,15 @@ const STATUS_LABELS: Record<HealthStatus, string> = {
 }
 
 function latencyColor(ms: number) {
-  if (ms < 500) return 'text-emerald-600 dark:text-emerald-400'
-  if (ms < 1500) return 'text-amber-600 dark:text-amber-400'
-  return 'text-red-600 dark:text-red-400'
+  if (ms < 500) return 'text-mod-system'
+  if (ms < 1500) return 'text-mod-profile'
+  return 'text-destructive'
 }
 
 function latencyDotColor(ms: number) {
-  if (ms < 500) return 'bg-emerald-500'
-  if (ms < 1500) return 'bg-amber-500'
-  return 'bg-red-500'
+  if (ms < 500) return 'bg-mod-system'
+  if (ms < 1500) return 'bg-mod-profile'
+  return 'bg-destructive'
 }
 
 export default function HealthStatusIndicator({ sourceId }: HealthStatusIndicatorProps) {

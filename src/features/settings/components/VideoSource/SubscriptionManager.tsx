@@ -183,16 +183,16 @@ function SubscriptionCard({ subscription }: { subscription: VideoSourceSubscript
         {/* 第一行：名称 + 状态 + 操作 */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <Rss className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
+            <Rss className="size-4 shrink-0 text-mod-playback" />
             <p className="truncate text-sm font-medium">{subscription.name}</p>
             <Badge
               variant="outline"
               className={cn(
                 'shrink-0 text-xs',
                 subscription.lastRefreshSuccess
-                  ? 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  ? 'border-mod-system/30 text-mod-system'
                   : subscription.lastRefreshedAt
-                    ? 'border-red-500/30 text-red-600 dark:text-red-400'
+                    ? 'border-destructive/30 text-destructive'
                     : 'border-muted-foreground/30',
               )}
             >
@@ -217,7 +217,7 @@ function SubscriptionCard({ subscription }: { subscription: VideoSourceSubscript
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 text-red-500 hover:text-red-600"
+              className="size-7 text-destructive hover:text-destructive/80"
               onClick={() => setConfirmRemoveOpen(true)}
             >
               <Trash2 className="size-3.5" />
@@ -268,7 +268,7 @@ function SubscriptionCard({ subscription }: { subscription: VideoSourceSubscript
 
         {/* 刷新失败时显示错误信息 */}
         {subscription.lastRefreshError && (
-          <div className="flex items-start gap-1.5 rounded bg-red-500/5 px-2 py-1 text-xs text-red-500">
+          <div className="flex items-start gap-1.5 rounded bg-destructive/5 px-2 py-1 text-xs text-destructive">
             <AlertCircle className="mt-0.5 size-3 shrink-0" />
             <span>{subscription.lastRefreshError}</span>
           </div>
@@ -377,7 +377,7 @@ export default function SubscriptionManager() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
-              className="border-violet-500/35 bg-violet-500/8 text-violet-700 dark:text-violet-300"
+              className="border-mod-playback/35 bg-mod-playback/10 text-mod-playback"
             >
               {subscriptions.length} 个订阅 ·{' '}
               {subscriptions.reduce((sum, s) => sum + s.sourceCount, 0)} 个源

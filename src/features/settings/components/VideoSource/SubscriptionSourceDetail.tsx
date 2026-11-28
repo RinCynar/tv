@@ -39,7 +39,7 @@ export default function SubscriptionSourceDetail({
             </h3>
             <Badge
               variant="outline"
-              className="border-violet-500/30 text-violet-600 dark:text-violet-400 shrink-0 text-xs"
+              className="border-mod-playback/30 text-mod-playback shrink-0 text-xs"
             >
               <Rss className="mr-1 size-3" />
               订阅源
@@ -59,7 +59,7 @@ export default function SubscriptionSourceDetail({
 
       <div className="mt-4 space-y-4">
         <div className="bg-muted/30 space-y-3 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
+          <div className="flex items-center gap-2 text-sm text-mod-profile">
             <Lock className="size-4" />
             <span>订阅源由远程 URL 管理，不可手动编辑或删除。</span>
           </div>

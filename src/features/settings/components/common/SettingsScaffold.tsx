@@ -74,38 +74,38 @@ export function SettingsSection({
   const toneStyles = {
     slate: {
       section: '',
-      line: 'from-zinc-400/28 to-transparent',
-      icon: 'bg-muted/70 text-muted-foreground ring-zinc-400/20',
+      line: 'from-muted-foreground/25 to-transparent',
+      icon: 'bg-muted/70 text-muted-foreground ring-muted-foreground/20',
     },
     sky: {
       section: '',
-      line: 'from-sky-500/30 to-transparent',
-      icon: 'bg-muted/70 text-sky-700 dark:text-sky-300 ring-sky-500/25',
+      line: 'from-mod-source/30 to-transparent',
+      icon: 'bg-muted/70 text-mod-source ring-mod-source/25',
     },
     emerald: {
       section: '',
-      line: 'from-emerald-500/30 to-transparent',
-      icon: 'bg-muted/70 text-emerald-700 dark:text-emerald-300 ring-emerald-500/25',
+      line: 'from-mod-system/30 to-transparent',
+      icon: 'bg-muted/70 text-mod-system ring-mod-system/25',
     },
     violet: {
       section: '',
-      line: 'from-violet-500/30 to-transparent',
-      icon: 'bg-muted/70 text-violet-700 dark:text-violet-300 ring-violet-500/25',
+      line: 'from-mod-playback/30 to-transparent',
+      icon: 'bg-muted/70 text-mod-playback ring-mod-playback/25',
     },
     amber: {
       section: '',
-      line: 'from-amber-500/32 to-transparent',
-      icon: 'bg-muted/70 text-amber-700 dark:text-amber-300 ring-amber-500/25',
+      line: 'from-mod-profile/30 to-transparent',
+      icon: 'bg-muted/70 text-mod-profile ring-mod-profile/25',
     },
     rose: {
       section: '',
-      line: 'from-rose-500/30 to-transparent',
-      icon: 'bg-muted/70 text-rose-700 dark:text-rose-300 ring-rose-500/25',
+      line: 'from-mod-about/30 to-transparent',
+      icon: 'bg-muted/70 text-mod-about ring-mod-about/25',
     },
     cyan: {
       section: '',
-      line: 'from-cyan-500/30 to-transparent',
-      icon: 'bg-muted/70 text-cyan-700 dark:text-cyan-300 ring-cyan-500/25',
+      line: 'from-primary/30 to-transparent',
+      icon: 'bg-muted/70 text-primary ring-primary/25',
     },
   }[tone]
 

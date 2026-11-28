@@ -16,13 +16,12 @@ export default function AboutProject() {
       showHeader={false}
     >
       <section className="border-border/70 bg-card/70 relative overflow-hidden rounded-2xl border p-5 md:p-6">
-        <div className="bg-primary/10 pointer-events-none absolute -top-16 -right-16 size-44 rounded-full blur-3xl" />
 
         <div className="relative space-y-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
               <div className="bg-background ring-border/60 flex size-18 shrink-0 items-center justify-center rounded-2xl ring-1">
-                <OkiLogo size={56} className="drop-shadow-sm" />
+                <OkiLogo size={56} />
               </div>
               <div className="space-y-1">
                 <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Ouonnki TV</h2>

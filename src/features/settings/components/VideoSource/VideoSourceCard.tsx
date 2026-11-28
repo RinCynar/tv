@@ -27,7 +27,7 @@ export default function VideoSourceCard({ source, onEdit }: VideoSourceCardProps
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           {isSub && (
-            <Rss className="size-3.5 shrink-0 text-violet-600 dark:text-violet-400" />
+            <Rss className="size-3.5 shrink-0 text-mod-playback" />
           )}
           <p className="truncate text-sm font-medium">{source.name}</p>
           <span className="hidden shrink-0 sm:inline-flex">
@@ -67,14 +67,14 @@ function SecondaryInfo({ source, isSub }: { source: VideoSource; isSub: boolean 
       {isSub ? (
         <Badge
           variant="outline"
-          className="border-violet-500/30 text-violet-600 dark:text-violet-400 h-5 text-[10px]"
+          className="border-mod-playback/30 text-mod-playback h-5 text-[10px]"
         >
           订阅源
         </Badge>
       ) : (
         <Badge
           variant="outline"
-          className="border-sky-500/30 text-sky-600 dark:text-sky-400 h-5 text-[10px]"
+          className="border-mod-source/30 text-mod-source h-5 text-[10px]"
         >
           自建源
         </Badge>
