@@ -46,7 +46,7 @@ const HistoryList = ({
     return (
       <div className="mt-5 flex flex-col items-center justify-center gap-2">
         <NoItemIcon size={128} />
-        <p className="mt-2 text-sm text-gray-500">暂无观看记录</p>
+        <p className="mt-2 text-sm text-muted-foreground">暂无观看记录</p>
       </div>
     )
   }
@@ -55,7 +55,7 @@ const HistoryList = ({
       <ScrollArea className="max-h-[50vh] overflow-y-auto bg-transparent p-2">
         {filteredHistory.map(item => (
           <Card
-            className="@container group mb-[.6rem] h-[30vw] w-full cursor-pointer overflow-hidden border-none bg-white/30 p-0 shadow-md/5 transition-all duration-500 hover:scale-101 hover:shadow-lg md:h-[8rem] md:w-[25rem]"
+            className="@container group mb-[.6rem] h-[30vw] w-full cursor-pointer overflow-hidden border border-border bg-card p-0 transition-all duration-500 hover:scale-101 md:h-[8rem] md:w-[25rem]"
             key={getHistoryItemKey(item)}
           >
             <NavLink className="w-full" to={buildHistoryPlayPath(item)}>
@@ -84,11 +84,11 @@ const HistoryList = ({
                     >
                       {isTmdbHistoryItem(item) ? 'TMDB' : 'CMS'} · {item.sourceName}
                     </Badge>
-                    <div className="flex items-center justify-center gap-[.6rem] text-[3.5cqw] text-gray-500 md:text-sm">
+                    <div className="flex items-center justify-center gap-[.6rem] text-[3.5cqw] text-muted-foreground md:text-sm">
                       <p>{dayjs(item.timestamp).fromNow()}</p>
                       <motion.div
-                        initial={{ color: '#888888' }}
-                        whileHover={{ color: '#d6204b', backgroundColor: '#f0f0f0' }}
+                        initial={{ color: 'var(--muted-foreground)' }}
+                        whileHover={{ color: 'var(--destructive)', backgroundColor: 'var(--muted)' }}
                         transition={{ duration: 0.4 }}
                         className="flex h-[1.5rem] w-[1.5rem] items-center justify-center rounded-full"
                         onClick={e => {
@@ -101,12 +101,12 @@ const HistoryList = ({
                       </motion.div>
                     </div>
                   </div>
-                  <div className="line-clamp-1 text-[4.5cqw] font-bold text-gray-700 transition-colors duration-200 group-hover:text-indigo-400 group-hover:underline md:text-lg">
+                  <div className="line-clamp-1 text-[4.5cqw] font-bold text-foreground transition-colors duration-200 group-hover:text-primary group-hover:underline md:text-lg">
                     {item.title}
                   </div>
                   <div className="flex w-full items-center justify-between gap-[2cqw] text-[3cqw] md:gap-2 md:text-xs">
-                    <div className="text-gray-500">{formatEpisodeDisplay(item)}</div>
-                    <div className="text-gray-500">
+                    <div className="text-muted-foreground">{formatEpisodeDisplay(item)}</div>
+                    <div className="text-muted-foreground">
                       已看 {((item.playbackPosition / item.duration) * 100).toFixed(0)}%{' '}
                     </div>
                   </div>
@@ -116,7 +116,7 @@ const HistoryList = ({
           </Card>
         ))}
         <div className="mt-5 flex items-center justify-center">
-          <p className="text-sm text-gray-500">没有更多了</p>
+          <p className="text-sm text-muted-foreground">没有更多了</p>
         </div>
       </ScrollArea>
     </>
@@ -141,17 +141,17 @@ export default function RecentHistory() {
           <PopoverContent
             side="bottom"
             sideOffset={30}
-            className="flex min-h-[40vh] max-h-[60vh] w-auto min-w-[25rem] justify-start bg-white/50 p-2 shadow-xl/30 shadow-gray-500/30 backdrop-blur-lg"
+            className="flex min-h-[40vh] max-h-[60vh] w-auto min-w-[25rem] justify-start border border-border bg-surface-container-high p-2"
           >
             <div className="h-full w-full">
               <div className="mt-2 mb-2 flex w-full items-end justify-between">
                 <div className="flex-1"></div>
-                <div className="text-center text-lg font-bold text-gray-800">观看记录</div>
+                <div className="text-center text-lg font-bold text-foreground">观看记录</div>
                 <div className="flex flex-1 items-center justify-end">
                   {viewingHistory.length > 0 && (
                     <motion.div
-                      initial={{ color: '#aaaaaa' }}
-                      whileHover={{ color: '#666666' }}
+                      initial={{ color: 'var(--muted-foreground)' }}
+                      whileHover={{ color: 'var(--foreground)' }}
                       transition={{ duration: 0.4 }}
                       className="flex items-center justify-center gap-1 pr-3 hover:cursor-pointer"
                       onClick={clearViewingHistory}
@@ -177,7 +177,7 @@ export default function RecentHistory() {
         createPortal(
           <div
             className={clsx(
-              'fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/50 opacity-0 shadow-xl/30 shadow-gray-500/30 backdrop-blur-xl transition-opacity duration-2000',
+              'fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/50 opacity-0 transition-opacity duration-2000',
               isOpen && 'opacity-100',
             )}
             onClick={() => setIsOpen(false)}
@@ -185,12 +185,12 @@ export default function RecentHistory() {
             <div className="flex h-[90vh] w-[90vw] flex-col items-center justify-start">
               <div className="mt-[5vh] mb-2 flex h-fit w-full items-end justify-between px-4">
                 <div className="flex-1"></div>
-                <div className="text-center text-2xl font-bold text-gray-800">观看记录</div>
+                <div className="text-center text-2xl font-bold text-foreground">观看记录</div>
                 <div className="flex flex-1 items-center justify-end">
                   {viewingHistory.length > 0 && (
                     <motion.div
-                      initial={{ color: '#aaaaaa' }}
-                      whileHover={{ color: '#666666' }}
+                      initial={{ color: 'var(--muted-foreground)' }}
+                      whileHover={{ color: 'var(--foreground)' }}
                       transition={{ duration: 0.4 }}
                       className="flex items-center justify-center gap-1"
                       onClick={e => {

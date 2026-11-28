@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { AspectRatio } from '@/shared/components/ui/aspect-ratio'
+import { cn } from '@/shared/lib/utils'
 import type { SourceColorScheme } from '@/shared/lib/source-colors'
 
 interface MediaPosterCardProps {
@@ -18,7 +19,7 @@ interface MediaPosterCardProps {
   year?: string | number
   /** 右上角标签 */
   topRightLabel?: string
-  /** 右上角标签配色方案（不传则使用默认黄色） */
+  /** 右上角标签配色方案（不传则使用主题令牌） */
   topRightLabelColorScheme?: SourceColorScheme
   /** 评分 (0-10) - 显示在右下角 */
   rating?: number
@@ -39,14 +40,13 @@ export function MediaPosterCard({
   topRightLabelColorScheme,
   rating,
 }: MediaPosterCardProps) {
-  // 使用自定义配色或默认配色
-  const labelColor = topRightLabelColorScheme || { bg: '250, 204, 21', text: '120, 53, 15' } // yellow-400 和 amber-950 的 RGB 值
-
-  // 计算样式
-  const labelStyle = {
-    backgroundColor: `rgb(${labelColor.bg})`,
-    color: `rgb(${labelColor.text})`,
-  }
+  // 源标识配色为数据驱动，保留其 RGB 值；未指定方案时使用主题令牌
+  const labelStyle = topRightLabelColorScheme
+    ? {
+        backgroundColor: `rgba(${topRightLabelColorScheme.bg}, 1)`,
+        color: `rgba(${topRightLabelColorScheme.text}, 1)`,
+      }
+    : undefined
   return (
     <NavLink to={to}>
       <div className="group cursor-pointer">
@@ -79,7 +79,10 @@ export function MediaPosterCard({
 
             {topRightLabel && (
               <div
-                className="absolute right-0 top-0 rounded-bl-md rounded-tr-lg px-2 py-0.5 text-[10px] font-medium shadow-sm transition-opacity duration-300 group-hover:opacity-0"
+                className={cn(
+                  'absolute right-0 top-0 rounded-bl-md rounded-tr-lg px-2 py-0.5 text-[10px] font-medium transition-opacity duration-300 group-hover:opacity-0',
+                  !topRightLabelColorScheme && 'bg-primary text-primary-foreground',
+                )}
                 style={labelStyle}
               >
                 {topRightLabel}
@@ -87,7 +90,7 @@ export function MediaPosterCard({
             )}
 
             {rating !== undefined && rating > 0 && (
-              <div className="absolute bottom-1 right-1 flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-yellow-400 transition-opacity duration-300 group-hover:opacity-0">
+              <div className="absolute bottom-1 right-1 flex items-center gap-0.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground transition-opacity duration-300 group-hover:opacity-0">
                 <span>★</span>
                 <span>{rating.toFixed(1)}</span>
               </div>
@@ -95,7 +98,7 @@ export function MediaPosterCard({
           </AspectRatio>
           {/* Hover 全卡片遮罩 + 播放按钮 */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <div className="flex size-12 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
+            <div className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Play className="size-6 fill-current" />
             </div>
           </div>

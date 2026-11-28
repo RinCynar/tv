@@ -95,7 +95,7 @@ export function ViewingHistoryCard({
               checked={selected}
               onCheckedChange={handleSelect}
               onClick={event => event.stopPropagation()}
-              className="bg-background/80 border-white/70 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground shadow-sm"
+              className="bg-background/80 border-white/70 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
             />
           </motion.div>
         </AnimatePresence>
@@ -118,12 +118,12 @@ export function ViewingHistoryCard({
       </AspectRatio>
 
       <Progress
-        className="h-1 transition-opacity duration-300 group-hover:opacity-0 [&>*]:bg-red-600 dark:[&>*]:bg-red-800"
+        className="h-1 transition-opacity duration-300 group-hover:opacity-0"
         value={progressValue}
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="flex size-12 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
+        <div className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
           <Play className="size-6 fill-current" />
         </div>
       </div>
@@ -170,7 +170,7 @@ export function ViewingHistoryCard({
               checked={selected}
               onCheckedChange={handleSelect}
               onClick={event => event.stopPropagation()}
-              className="bg-background/80 border-white/70 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground shadow-sm"
+              className="bg-background/80 border-white/70 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
             />
           </motion.div>
         </AnimatePresence>
@@ -184,7 +184,7 @@ export function ViewingHistoryCard({
               {progressDetailLabel}
             </div>
             <Progress
-              className="absolute inset-x-0 bottom-0 z-10 h-1 rounded-none [&>*]:bg-red-600 dark:[&>*]:bg-red-800"
+              className="absolute inset-x-0 bottom-0 z-10 h-1 rounded-none"
               value={progressValue}
             />
           </AspectRatio>
