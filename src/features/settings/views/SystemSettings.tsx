@@ -66,7 +66,7 @@ export default function SystemSettings() {
           controlClassName="self-end mt-1"
           control={
             <Switch
-              checked={system.isScrollChromeAnimationEnabled}
+              checked={Boolean(system.isScrollChromeAnimationEnabled)}
               onCheckedChange={checked =>
                 setSystemSettings({ isScrollChromeAnimationEnabled: checked })
               }

@@ -24,7 +24,9 @@ export default function MainLayout() {
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const isChromeVisible = useScrollChromeVisibility({
-    enabled: system.isScrollChromeAnimationEnabled,
+    // 显式归一化：存储值缺失（undefined）时按默认 false 处理，
+    // 保证开关显示、存储值与页面实际行为始终一致。
+    enabled: system.isScrollChromeAnimationEnabled ?? false,
     scrollRootSelector: '[data-main-scroll-area]',
     resetKey: location.pathname,
   })
@@ -67,12 +69,12 @@ export default function MainLayout() {
     >
       <Navigation
         hidden={!isChromeVisible}
-        enableScrollAnimation={system.isScrollChromeAnimationEnabled}
+        enableScrollAnimation={system.isScrollChromeAnimationEnabled ?? false}
       />
       <div className="flex flex-1 overflow-hidden">
         <SideBar
           hidden={!isChromeVisible}
-          enableScrollAnimation={system.isScrollChromeAnimationEnabled}
+          enableScrollAnimation={system.isScrollChromeAnimationEnabled ?? false}
         />
         <SidebarInset className="h-full overflow-hidden">
           <div className="h-full p-2 md:pl-1">

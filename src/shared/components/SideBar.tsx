@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router'
+import { useLayoutEffect, useRef } from 'react'
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +14,7 @@ import {
   useSidebar,
 } from '@/shared/components/ui/sidebar'
 import { NavLink } from 'react-router'
-import { motion } from 'framer-motion'
+import { motion, animate, useReducedMotion } from 'framer-motion'
 import { Home, Search, Star, History, Settings } from 'lucide-react'
 import { OkiLogo } from '@/shared/components/icons'
 import { useVersionStore } from '../store'
@@ -76,26 +77,90 @@ export default function SideBar({
   }
   // 获取版本信息
   const { currentVersion } = useVersionStore()
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const prevTopRef = useRef<number | null>(null)
+
+  // 侧栏收起/展开使用 M3 弹簧物理：间隙宽度与容器位移/位置为空间弹簧，
+  // 透明度为效果弹簧。关闭动画或偏好减少动态时退化为瞬时切换。
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap) return
+
+    const gap = wrap.querySelector<HTMLElement>('[data-slot="sidebar-gap"]')
+    const container = wrap.querySelector<HTMLElement>('[data-slot="sidebar-container"]')
+    const inner = wrap.querySelector<HTMLElement>('[data-slot="sidebar-inner"]')
+
+    // 关闭 CSS 过渡，避免与 framer-motion 内联样式冲突
+    ;[gap, container, inner].forEach(el => {
+      if (el) el.style.transition = 'none'
+    })
+
+    const animateEnabled = enableScrollAnimation && !reduceMotion
+    // animate() 的选项直接承载过渡属性，不嵌套在 transition 下。
+    const options = animateEnabled
+      ? { type: 'spring' as const, stiffness: 320, damping: 32 }
+      : { duration: 0 as const }
+
+    const controls: ReturnType<typeof animate>[] = []
+
+    if (gap) {
+      const naturalWidth = computeGapNaturalWidth(wrap)
+      controls.push(
+        animate(
+          gap as Element,
+          // DOMKeyframesDefinition 的交集类型无法直接匹配对象字面量，此处断言以选用元素重载。
+          { width: hidden ? 0 : naturalWidth } as Record<string, string | number>,
+          options,
+        ),
+      )
+    }
+
+    if (container) {
+      // 用内联 top 固定上一帧的值，避免 --sidebar-top 变化导致的跳变，
+      // 再由弹簧平滑过渡到目标位置。
+      const toTop = hidden ? 0 : readSidebarTopPx(wrap)
+      const fromTop = prevTopRef.current ?? toTop
+      container.style.top = `${fromTop}px`
+      controls.push(
+        animate(
+          container as Element,
+          {
+            x: hidden ? '-100%' : 0,
+            opacity: hidden ? 0 : 1,
+            top: toTop,
+          } as Record<string, string | number>,
+          options,
+        ),
+      )
+      prevTopRef.current = toTop
+    }
+
+    if (inner) {
+      controls.push(
+        animate(
+          inner as Element,
+          { opacity: hidden ? 0 : 1 } as Record<string, string | number>,
+          options,
+        ),
+      )
+    }
+
+    return () => {
+      controls.forEach(control => control.stop())
+    }
+  }, [hidden, enableScrollAnimation, reduceMotion])
+
   return (
-    <Sidebar
-      className={cn(
-        enableScrollAnimation
-          ? '[&_[data-slot=sidebar-gap]]:transition-[width] [&_[data-slot=sidebar-gap]]:duration-220 [&_[data-slot=sidebar-gap]]:ease-out'
-          : '[&_[data-slot=sidebar-gap]]:transition-none',
-        '[&_[data-slot=sidebar-container]]:translate-x-0 [&_[data-slot=sidebar-container]]:opacity-100 [&_[data-slot=sidebar-container]]:transform-gpu [&_[data-slot=sidebar-container]]:will-change-[transform,opacity,top]',
-        enableScrollAnimation
-          ? '[&_[data-slot=sidebar-container]]:transition-[transform,opacity,top] [&_[data-slot=sidebar-container]]:duration-220 [&_[data-slot=sidebar-container]]:ease-out'
-          : '[&_[data-slot=sidebar-container]]:transition-none',
-        enableScrollAnimation
-          ? '[&_[data-slot=sidebar-inner]]:transition-opacity [&_[data-slot=sidebar-inner]]:duration-200'
-          : '[&_[data-slot=sidebar-inner]]:transition-none',
-        hidden &&
-          '[&_[data-slot=sidebar-gap]]:w-0 [&_[data-slot=sidebar-container]]:pointer-events-none [&_[data-slot=sidebar-container]]:-translate-x-full [&_[data-slot=sidebar-container]]:opacity-0 [&_[data-slot=sidebar-inner]]:opacity-0',
-        className,
-      )}
-      variant="floating"
-      collapsible={collapsibleMode}
-    >
+    <div ref={wrapRef} className="contents">
+      <Sidebar
+        className={cn(
+          hidden && '[&_[data-slot=sidebar-container]]:pointer-events-none',
+          className,
+        )}
+        variant="floating"
+        collapsible={collapsibleMode}
+      >
       <SidebarHeader className="sm:hidden">
         <NavLink to="/" className="flex items-center" onClick={handleNavLinkClick}>
           <div className="flex items-end">
@@ -159,5 +224,36 @@ export default function SideBar({
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
+    </div>
   )
+}
+
+/** 将 rem/px 字符串转换为像素数值。 */
+function remToPx(value: string): number {
+  const parsed = parseFloat(value)
+  if (Number.isNaN(parsed)) return 0
+  if (value.includes('rem')) {
+    const base = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    return parsed * (base || 16)
+  }
+  return parsed
+}
+
+/** 读取作用域内 --sidebar-top 的像素值，用于侧栏容器 top 的动画目标。 */
+function readSidebarTopPx(root: HTMLElement): number {
+  const raw = getComputedStyle(root).getPropertyValue('--sidebar-top').trim()
+  return remToPx(raw)
+}
+
+/** 根据侧栏当前状态（展开/收起为图标）计算间隙的自然宽度（像素）。 */
+function computeGapNaturalWidth(root: HTMLElement): number {
+  const cs = getComputedStyle(root)
+  const sidebarWidth = remToPx(cs.getPropertyValue('--sidebar-width'))
+  const iconWidth = remToPx(cs.getPropertyValue('--sidebar-width-icon'))
+  const spacing = remToPx(cs.getPropertyValue('--spacing'))
+  const sidebarRoot = root.querySelector<HTMLElement>('[data-slot="sidebar"]')
+  const collapsible = sidebarRoot?.getAttribute('data-collapsible') ?? ''
+  if (collapsible === 'offcanvas') return 0
+  if (collapsible === 'icon') return iconWidth + spacing * 4
+  return sidebarWidth
 }

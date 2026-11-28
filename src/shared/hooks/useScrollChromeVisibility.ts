@@ -27,7 +27,9 @@ const SCROLL_VIEWPORT_SELECTOR = '[data-slot="scroll-area-viewport"]'
  * 监听主滚动容器，输出导航栏/侧栏显隐状态。
  */
 export function useScrollChromeVisibility({
-  enabled = true,
+  // 默认关闭，与设置项 isScrollChromeAnimationEnabled 的默认值保持一致，
+  // 避免存储值缺失（undefined）时开关显示关闭而收起逻辑却被默认开启的不一致。
+  enabled = false,
   scrollRootSelector = DEFAULT_SCROLL_ROOT_SELECTOR,
   resetKey,
   hideThreshold,

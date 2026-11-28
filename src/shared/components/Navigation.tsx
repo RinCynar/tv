@@ -4,7 +4,7 @@ import { SidebarTrigger } from '@/shared/components/ui/sidebar'
 import { NavLink, useLocation } from 'react-router'
 import { useState } from 'react'
 import { Moon, Sun, Laptop } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 
 import { Button } from '@/shared/components/ui/button'
 import { ThemeToggle, useThemeState } from './theme'
@@ -20,28 +20,31 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
   const { mode } = useThemeState()
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
   const location = useLocation()
+  const reduceMotion = useReducedMotion()
+
+  // 收起/展开使用 M3 弹簧物理：高度为空间弹簧，透明度与位移为效果弹簧。
+  // 关闭动画或偏好减少动态时退化为瞬时切换。
+  const animateEnabled = enableScrollAnimation && !reduceMotion
+  const heightSpring = animateEnabled
+    ? { type: 'spring' as const, stiffness: 400, damping: 35 }
+    : { duration: 0 as const }
+  const contentSpring = animateEnabled
+    ? { type: 'spring' as const, stiffness: 300, damping: 30 }
+    : { duration: 0 as const }
 
   // 在搜索页面隐藏导航栏搜索框
   const isSearchPage = location.pathname === '/search'
 
   return (
-    <div
-      className={cn(
-        'sticky top-0 z-50 w-full overflow-hidden',
-        enableScrollAnimation
-          ? 'transition-[height] duration-220 ease-out motion-reduce:transition-none'
-          : 'transition-none',
-      )}
-      style={{ height: hidden ? '0rem' : '4rem' }}
+    <motion.div
+      className="sticky top-0 z-50 w-full overflow-hidden"
+      animate={{ height: hidden ? 0 : 64 }}
+      transition={heightSpring}
     >
-      <div
-        className={cn(
-          'flex w-full justify-center',
-          enableScrollAnimation
-            ? 'transform-gpu will-change-[transform,opacity] transition-[opacity,transform] duration-220 ease-out motion-reduce:transition-none'
-            : 'transition-none',
-          hidden ? 'pointer-events-none -translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
-        )}
+      <motion.div
+        className={cn('flex w-full justify-center', hidden && 'pointer-events-none')}
+        animate={{ opacity: hidden ? 0 : 1, y: hidden ? -8 : 0 }}
+        transition={contentSpring}
       >
         <Navbar>
           {/* Logo 和侧边栏触发器 - 移动端搜索模式下隐藏 */}
@@ -108,7 +111,7 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
             </div>
           </NavbarContent>
         </Navbar>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }
