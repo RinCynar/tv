@@ -246,7 +246,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
               )}
               <Button
                 disabled={inputContent.length === 0}
-                className="dark:bg-accent dark:hover:bg-accent h-9 w-20 rounded-full rounded-l-none bg-gray-200 hover:bg-gray-300"
+                className="bg-accent text-accent-foreground hover:bg-accent h-9 w-20 rounded-full rounded-l-none"
                 onClick={() => {
                   searchMovie(inputContent)
                   setIsDropdownOpen(false)
@@ -302,7 +302,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 )}
                 <MotionButton
                   disabled={inputContent.length === 0}
-                  className="dark:bg-accent dark:hover:bg-accent h-9 w-12 rounded-full rounded-l-none bg-gray-200 hover:bg-gray-300"
+                  className="bg-accent text-accent-foreground hover:bg-accent h-9 w-12 rounded-full rounded-l-none"
                   onClick={() => {
                     searchMovie(inputContent)
                     setIsDropdownOpen(false)

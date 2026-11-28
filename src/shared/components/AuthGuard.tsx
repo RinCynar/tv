@@ -117,14 +117,10 @@ export default function AuthGuard({ children }: AuthGuardProps) {
           transition={{ duration: 0.6, ease: easeOutQuad }}
           className="bg-muted/40 relative flex shrink-0 flex-col items-center justify-center overflow-hidden px-8 py-12 md:w-1/2 md:py-0"
         >
-          {/* 装饰性模糊光晕 */}
-          <div className="bg-primary/10 pointer-events-none absolute -top-20 -left-20 size-72 rounded-full blur-3xl" />
-          <div className="bg-primary/5 pointer-events-none absolute -right-16 -bottom-16 size-56 rounded-full blur-3xl" />
-
           <div className="relative flex flex-col items-center gap-4">
             <motion.div
-              initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1, ease: easeOutQuad }}
               className="flex flex-col items-center gap-3"
             >
@@ -148,8 +144,8 @@ export default function AuthGuard({ children }: AuthGuardProps) {
           <div className="w-full max-w-sm space-y-8">
             {/* 信息区域 */}
             <motion.div
-              initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.15, ease: easeOutQuad }}
               className="space-y-4"
             >
@@ -166,8 +162,8 @@ export default function AuthGuard({ children }: AuthGuardProps) {
 
             {/* 表单区域 */}
             <motion.div
-              initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.25, ease: easeOutQuad }}
             >
               <div className="flex items-center gap-2">

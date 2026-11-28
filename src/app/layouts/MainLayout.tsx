@@ -76,7 +76,7 @@ export default function MainLayout() {
         />
         <SidebarInset className="h-full overflow-hidden">
           <div className="h-full p-2 md:pl-1">
-            <div className="border-border bg-sidebar relative h-full rounded-lg border py-2 shadow-sm">
+            <div className="border-border bg-sidebar relative h-full rounded-lg border py-2">
               <ScrollArea data-main-scroll-area className="h-full rounded-lg px-2">
                 <CustomAnimatedOutlet
                   routeKey={pathname =>
