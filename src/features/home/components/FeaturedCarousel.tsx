@@ -256,7 +256,7 @@ export function FeaturedCarousel({
                         <div className="flex items-center gap-2">
                           <Button
                             size="sm"
-                            className="h-7 min-w-0 flex-1 gap-1 rounded-full bg-[#E50914] px-2.5 text-xs font-semibold text-white hover:bg-[#ca0812]"
+                            className="h-7 min-w-0 flex-1 gap-1 rounded-full bg-primary px-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                             onClick={() => navigate(continueWatchingPath || playPath)}
                           >
                             <Play className="size-3.5 fill-current" />
@@ -304,7 +304,7 @@ export function FeaturedCarousel({
                             <Button
                               asChild
                               size="sm"
-                              className="group relative h-8 rounded-full gap-1.5 bg-[#E50914] px-3 font-semibold text-white hover:bg-[#ca0812] md:h-9 md:gap-2 md:px-4 md:text-sm"
+                              className="group relative h-8 rounded-full gap-1.5 bg-primary px-3 font-semibold text-primary-foreground hover:bg-primary/90 md:h-9 md:gap-2 md:px-4 md:text-sm"
                             >
                               <NavLink to={continueWatchingPath} className="relative inline-flex">
                                 <span className="inline-flex items-center gap-1.5 transition-opacity duration-200 group-hover:opacity-0 md:gap-2">
@@ -386,7 +386,7 @@ export function FeaturedCarousel({
                         <Button
                           asChild
                           size="lg"
-                          className="group relative rounded-full gap-2 bg-[#E50914] font-semibold text-white hover:bg-[#ca0812]"
+                          className="group relative rounded-full gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
                         >
                           <NavLink to={continueWatchingPath} className="relative inline-flex">
                             <span className="inline-flex items-center gap-2 transition-opacity duration-200 group-hover:opacity-0">
