@@ -54,7 +54,7 @@ export function DetailHeroSection({
   onToggleFavorite,
 }: DetailHeroSectionProps) {
   const heroBadgeClass =
-    'h-6 gap-1 px-2 text-[10px] leading-none text-white [&_svg]:size-3 md:h-7 md:gap-1.5 md:px-2.5 md:text-xs md:[&_svg]:size-3.5'
+    'h-6 gap-1 px-2 text-[10px] leading-none text-foreground [&_svg]:size-3 md:h-7 md:gap-1.5 md:px-2.5 md:text-xs md:[&_svg]:size-3.5'
   const playNowLabel = onContinueWatching ? '从头播放' : '立即播放'
 
   return (
@@ -66,16 +66,16 @@ export function DetailHeroSection({
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-zinc-950" />
+        <div className="absolute inset-0 bg-gradient-to-br from-surface-container-high to-surface-container-highest" />
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 via-50% to-black/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/65 via-50% to-background/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background/85 via-transparent to-transparent" />
 
       <Button
         variant="ghost"
         onClick={onBack}
-        className="absolute top-4 left-4 z-20 h-8 rounded-full px-2.5 !bg-transparent text-white/90 transition-colors hover:!bg-transparent hover:text-primary dark:hover:!bg-transparent sm:h-9 sm:px-3"
+        className="absolute top-4 left-4 z-20 h-8 rounded-full px-2.5 !bg-transparent text-foreground/90 transition-colors hover:!bg-transparent hover:text-primary sm:h-9 sm:px-3"
       >
         <ArrowLeft className="size-4" />
         返回
@@ -84,7 +84,7 @@ export function DetailHeroSection({
         <Button
           asChild
           variant="ghost"
-          className="absolute top-4 right-24 z-20 h-8 rounded-full px-2.5 !bg-transparent text-white/90 transition-colors hover:!bg-transparent hover:text-white sm:right-16 sm:h-9 sm:px-3 md:right-4"
+          className="absolute top-4 right-24 z-20 h-8 rounded-full px-2.5 !bg-transparent text-foreground/90 transition-colors hover:!bg-transparent hover:text-foreground sm:right-16 sm:h-9 sm:px-3 md:right-4"
         >
           <a href={richDetail.homepage} target="_blank" rel="noreferrer">
             <ExternalLink className="size-4" />
@@ -96,7 +96,7 @@ export function DetailHeroSection({
       )}
       <Button
         variant="ghost"
-        className="absolute top-4 right-4 z-20 h-8 gap-1 rounded-full px-1.5 !bg-transparent text-white/90 hover:!bg-transparent hover:text-white focus-visible:!bg-transparent active:!bg-transparent sm:h-9 sm:px-2 md:hidden"
+        className="absolute top-4 right-4 z-20 h-8 gap-1 rounded-full px-1.5 !bg-transparent text-foreground/90 hover:!bg-transparent hover:text-foreground focus-visible:!bg-transparent active:!bg-transparent sm:h-9 sm:px-2 md:hidden"
         onClick={onToggleFavorite}
         aria-label={favorited ? '取消收藏' : '加入收藏'}
       >
@@ -106,7 +106,7 @@ export function DetailHeroSection({
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 520, damping: 24 }}
         >
-          <Heart className={`size-4 transition-colors ${favorited ? 'fill-rose-500 text-rose-500' : ''}`} />
+          <Heart className={`size-4 transition-colors ${favorited ? 'fill-mod-about text-mod-about' : ''}`} />
         </motion.span>
         <span className="text-xs font-medium">{favorited ? '已收藏' : '收藏'}</span>
       </Button>
@@ -121,13 +121,13 @@ export function DetailHeroSection({
                 className="max-h-24 max-w-[78vw] object-contain sm:max-w-[320px] md:max-h-36 md:max-w-[420px]"
               />
             ) : (
-              <h1 className="text-3xl leading-tight font-bold text-white md:text-5xl">{detail.title}</h1>
+              <h1 className="text-3xl leading-tight font-bold text-foreground md:text-5xl">{detail.title}</h1>
             )}
-            {richDetail.tagline && <p className="text-sm italic text-white/80 md:text-base">{richDetail.tagline}</p>}
+            {richDetail.tagline && <p className="text-sm italic text-foreground/80 md:text-base">{richDetail.tagline}</p>}
           </div>
 
           <div className="flex items-center gap-1.5 overflow-hidden text-xs md:hidden">
-            <Badge className={`${heroBadgeClass} shrink-0 bg-white/20`}>
+            <Badge variant="outline" className={`${heroBadgeClass} shrink-0 bg-background/20`}>
               {tmdbType === 'movie' ? (
                 <>
                   <Film />
@@ -141,25 +141,26 @@ export function DetailHeroSection({
               )}
             </Badge>
             {releaseYear && (
-              <Badge className={`${heroBadgeClass} shrink-0 bg-white/20`}>
+              <Badge variant="outline" className={`${heroBadgeClass} shrink-0 bg-background/20`}>
                 <CalendarDays />
                 {releaseYear}
               </Badge>
             )}
             {detail.voteAverage > 0 ? (
-              <Badge className={`${heroBadgeClass} shrink-0 bg-white/20`}>
-                <Star className="fill-current text-amber-300" />
+              <Badge variant="outline" className={`${heroBadgeClass} shrink-0 bg-background/20`}>
+                <Star className="fill-current text-mod-profile" />
                 {detail.voteAverage.toFixed(1)}
               </Badge>
             ) : (
-              <Badge className={`${heroBadgeClass} shrink-0 bg-white/20`}>
-                <Flame className="text-orange-300" />
+              <Badge variant="outline" className={`${heroBadgeClass} shrink-0 bg-background/20`}>
+                <Flame className="text-mod-profile" />
                 {detail.popularity.toFixed(1)}
               </Badge>
             )}
             {adultLevel && (
               <Badge
-                className={`${heroBadgeClass} shrink-0 ${adultLevel === 'NSFW' ? 'bg-red-500/80' : 'bg-emerald-500/80'}`}
+                variant="outline"
+                className={`${heroBadgeClass} shrink-0 ${adultLevel === 'NSFW' ? 'bg-destructive/80 text-destructive-foreground' : 'bg-mod-system/80 text-primary-foreground'}`}
               >
                 {adultLevel}
               </Badge>
@@ -167,7 +168,7 @@ export function DetailHeroSection({
           </div>
 
           <div className="hidden flex-wrap items-center gap-2 text-sm md:flex">
-            <Badge className={`${heroBadgeClass} bg-white/20 hover:bg-white/30`}>
+            <Badge variant="outline" className={`${heroBadgeClass} bg-background/20 hover:bg-background/30`}>
               {tmdbType === 'movie' ? (
                 <>
                   <Film />
@@ -181,47 +182,48 @@ export function DetailHeroSection({
               )}
             </Badge>
             {releaseYear && (
-              <Badge className={`${heroBadgeClass} bg-white/20 hover:bg-white/30`}>
+              <Badge variant="outline" className={`${heroBadgeClass} bg-background/20 hover:bg-background/30`}>
                 <CalendarDays />
                 {releaseYear}
               </Badge>
             )}
             {detail.voteAverage > 0 && (
-              <Badge className={`${heroBadgeClass} bg-white/20 hover:bg-white/30`}>
-                <Star className="fill-current text-amber-300" />
+              <Badge variant="outline" className={`${heroBadgeClass} bg-background/20 hover:bg-background/30`}>
+                <Star className="fill-current text-mod-profile" />
                 {detail.voteAverage.toFixed(1)}
               </Badge>
             )}
-            <Badge className={`${heroBadgeClass} bg-white/20 hover:bg-white/30`}>
-              <Flame className="text-orange-300" />
+            <Badge variant="outline" className={`${heroBadgeClass} bg-background/20 hover:bg-background/30`}>
+              <Flame className="text-mod-profile" />
               热度 {detail.popularity.toFixed(1)}
             </Badge>
             {adultLevel && (
               <Badge
-                className={`${heroBadgeClass} ${adultLevel === 'NSFW' ? 'bg-red-500/80 hover:bg-red-500' : 'bg-emerald-500/80 hover:bg-emerald-500'}`}
+                variant="outline"
+                className={`${heroBadgeClass} ${adultLevel === 'NSFW' ? 'bg-destructive/80 hover:bg-destructive text-destructive-foreground' : 'bg-mod-system/80 hover:bg-mod-system text-primary-foreground'}`}
               >
                 {adultLevel}
               </Badge>
             )}
             {runtimeLabel && (
-              <Badge className={`${heroBadgeClass} bg-white/20 hover:bg-white/30`}>
+              <Badge variant="outline" className={`${heroBadgeClass} bg-background/20 hover:bg-background/30`}>
                 <Clock3 />
                 {runtimeLabel}
               </Badge>
             )}
             {tmdbType === 'tv' && (
-              <Badge className={`${heroBadgeClass} bg-white/20 hover:bg-white/30`}>
+              <Badge variant="outline" className={`${heroBadgeClass} bg-background/20 hover:bg-background/30`}>
                 {richDetail.number_of_seasons || 0} 季 / {richDetail.number_of_episodes || 0} 集
               </Badge>
             )}
           </div>
 
-          <p className="line-clamp-2 text-sm leading-6 text-white/85 md:line-clamp-4 md:text-base">{detail.overview || '暂无简介'}</p>
+          <p className="line-clamp-2 text-sm leading-6 text-foreground/85 md:line-clamp-4 md:text-base">{detail.overview || '暂无简介'}</p>
 
           <div className="flex flex-wrap gap-3">
             {onContinueWatching ? (
               <Button
-                className="group relative rounded-full bg-[#E50914] font-semibold text-white shadow-lg hover:bg-[#ca0812]"
+                className="group relative rounded-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
                 onClick={onContinueWatching}
               >
                 <span className="inline-flex items-center gap-1.5 transition-opacity duration-200 group-hover:opacity-0">
@@ -239,7 +241,7 @@ export function DetailHeroSection({
               </Button>
             ) : null}
             <Button
-              className="rounded-full bg-white font-semibold text-black shadow-lg hover:bg-white/90"
+              className="rounded-full bg-secondary font-semibold text-secondary-foreground hover:bg-secondary/90"
               onClick={onPlayNow}
             >
               <Play className="size-4" />
@@ -247,7 +249,7 @@ export function DetailHeroSection({
             </Button>
             <Button
               variant="outline"
-              className="hidden rounded-full border-white/35 bg-white/12 font-semibold text-white hover:bg-white/20 hover:text-white md:inline-flex"
+              className="hidden rounded-full border border-border/30 bg-surface-container/60 font-semibold text-foreground hover:bg-surface-container/80 md:inline-flex"
               onClick={onToggleFavorite}
             >
               <motion.span
@@ -256,14 +258,14 @@ export function DetailHeroSection({
                 animate={{ scale: 1, rotate: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 520, damping: 24 }}
               >
-                <Heart className={`size-4 transition-colors ${favorited ? 'fill-rose-500 text-rose-500' : ''}`} />
+                <Heart className={`size-4 transition-colors ${favorited ? 'fill-mod-about text-mod-about' : ''}`} />
               </motion.span>
               {favorited ? '已加入收藏' : '加入收藏'}
             </Button>
           </div>
         </div>
 
-        <div className="hidden w-36 shrink-0 overflow-hidden rounded-lg border border-white/20 shadow-xl lg:block">
+        <div className="hidden w-36 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-container lg:block">
           {detail.posterPath ? (
             <img
               src={getPosterUrl(detail.posterPath, 'w342')}

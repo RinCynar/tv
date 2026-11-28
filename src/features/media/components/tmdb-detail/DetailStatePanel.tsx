@@ -31,7 +31,7 @@ export function DetailStatePanel({
   compact = false,
   className,
 }: DetailStatePanelProps) {
-  const iconClassName = mode === 'error' ? 'text-red-500/80' : 'text-foreground/70'
+  const iconClassName = mode === 'error' ? 'text-destructive/80' : 'text-foreground/70'
   const iconSize = compact ? 80 : 128
 
   const renderAction = (action: DetailStateAction, key: string) => {
@@ -61,9 +61,13 @@ export function DetailStatePanel({
       )}
     >
       {mode === 'error' ? (
-        <WarningCircle size={iconSize} weight="duotone" aria-hidden="true" className={iconClassName} />
+        <div className={cn('bg-muted flex items-center justify-center rounded-full', compact ? 'size-24' : 'size-36')}>
+          <WarningCircle size={iconSize} weight="duotone" aria-hidden="true" className={iconClassName} />
+        </div>
       ) : (
-        <VideoCameraSlash size={iconSize} weight="duotone" aria-hidden="true" className={iconClassName} />
+        <div className={cn('bg-muted flex items-center justify-center rounded-full', compact ? 'size-24' : 'size-36')}>
+          <VideoCameraSlash size={iconSize} weight="duotone" aria-hidden="true" className={iconClassName} />
+        </div>
       )}
 
       <div className="space-y-2">

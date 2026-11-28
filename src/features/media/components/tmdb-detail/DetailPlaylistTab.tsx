@@ -135,7 +135,7 @@ function ProgressPill({
   completedAt: number | null
 }) {
   const containerClass =
-    'inline-flex items-center gap-2 rounded-full border border-border/45 bg-background/70 px-3 py-1.5 text-xs text-foreground/85 backdrop-blur-sm'
+    'inline-flex items-center gap-2 rounded-full border border-border/45 bg-background/70 px-3 py-1.5 text-xs text-foreground/85'
 
   if (loading) {
     const currentSearch =
@@ -183,7 +183,7 @@ function ProgressPill({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className={containerClass.replace('text-foreground/85', 'text-green-600')}
+      className={containerClass.replace('text-foreground/85', 'text-mod-system')}
     >
       <Check className="size-4" />
       <span>匹配完成{durationText}</span>
