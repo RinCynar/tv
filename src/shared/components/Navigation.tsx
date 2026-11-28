@@ -43,12 +43,7 @@ export default function Navigation({ hidden = false, enableScrollAnimation = fal
           hidden ? 'pointer-events-none -translate-y-2 opacity-0' : 'translate-y-0 opacity-100',
         )}
       >
-        <Navbar
-          className={cn(
-            enableScrollAnimation && 'transition-[backdrop-filter,box-shadow] duration-200',
-            enableScrollAnimation && hidden && 'backdrop-blur-none shadow-none',
-          )}
-        >
+        <Navbar>
           {/* Logo 和侧边栏触发器 - 移动端搜索模式下隐藏 */}
           <NavbarBrand
             className={cn(

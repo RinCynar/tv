@@ -93,7 +93,7 @@ export default function BackToTopButton({
               variant="outline"
               aria-label="回到顶部"
               title="回到顶部"
-              className="bg-background/90 rounded-full shadow-lg backdrop-blur-sm"
+              className="bg-background rounded-full border"
               onClick={() => scrollToTop(scrollTarget)}
             >
               <ChevronUp className="size-6" />

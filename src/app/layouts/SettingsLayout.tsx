@@ -17,9 +17,9 @@ const settingsModules = [
     path: '/settings/source',
     description: '管理站点可用视频源，支持导入、导出、启停与参数编辑。',
     badges: ['源列表', '导入导出', '启用策略'],
-    dotClass: 'bg-sky-500',
-    iconClass: 'text-sky-700 dark:text-sky-300',
-    badgeClass: 'border-sky-500/28 text-sky-700 dark:text-sky-300',
+    dotClass: 'bg-mod-source',
+    iconClass: 'text-mod-source',
+    badgeClass: 'border-mod-source/30 text-mod-source',
   },
   {
     id: 'playback',
@@ -29,9 +29,9 @@ const settingsModules = [
     path: '/settings/playback',
     description: '按你的观看习惯组合播放行为与剧集展示方式。',
     badges: ['播放行为', '剧集排序', '体验优化'],
-    dotClass: 'bg-violet-500',
-    iconClass: 'text-violet-700 dark:text-violet-300',
-    badgeClass: 'border-violet-500/28 text-violet-700 dark:text-violet-300',
+    dotClass: 'bg-mod-playback',
+    iconClass: 'text-mod-playback',
+    badgeClass: 'border-mod-playback/30 text-mod-playback',
   },
   {
     id: 'system',
@@ -41,9 +41,9 @@ const settingsModules = [
     path: '/settings/system',
     description: '组合网络、搜索、主题与系统行为，统一管理应用偏好。',
     badges: ['网络', '搜索', '主题', '系统行为'],
-    dotClass: 'bg-emerald-500',
-    iconClass: 'text-emerald-700 dark:text-emerald-300',
-    badgeClass: 'border-emerald-500/28 text-emerald-700 dark:text-emerald-300',
+    dotClass: 'bg-mod-system',
+    iconClass: 'text-mod-system',
+    badgeClass: 'border-mod-system/30 text-mod-system',
   },
   {
     id: 'profile',
@@ -53,9 +53,9 @@ const settingsModules = [
     path: '/settings/profile',
     description: '管理个人配置快照，支持导入、导出与一键恢复默认状态。',
     badges: ['配置快照', '导入导出', '恢复默认'],
-    dotClass: 'bg-amber-500',
-    iconClass: 'text-amber-700 dark:text-amber-300',
-    badgeClass: 'border-amber-500/28 text-amber-700 dark:text-amber-300',
+    dotClass: 'bg-mod-profile',
+    iconClass: 'text-mod-profile',
+    badgeClass: 'border-mod-profile/30 text-mod-profile',
   },
   {
     id: 'about',
@@ -66,9 +66,9 @@ const settingsModules = [
     description: '查看项目概览、资源入口与版本迭代信息。',
     badges: ['项目概览', '版本信息', '资源入口'],
     showGuide: false,
-    dotClass: 'bg-rose-500',
-    iconClass: 'text-rose-700 dark:text-rose-300',
-    badgeClass: 'border-rose-500/28 text-rose-700 dark:text-rose-300',
+    dotClass: 'bg-mod-about',
+    iconClass: 'text-mod-about',
+    badgeClass: 'border-mod-about/30 text-mod-about',
   },
 ]
 
@@ -95,7 +95,7 @@ export default function SettingsLayout() {
 
   return (
     <div className="min-h-[90vh] pb-8">
-      <header className="border-border bg-sidebar/80 sticky top-0 z-20 border-b backdrop-blur-md">
+      <header className="border-border bg-sidebar/80 sticky top-0 z-20 border-b">
         <div className="py-1.5 md:py-3">
           <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
             <Button
