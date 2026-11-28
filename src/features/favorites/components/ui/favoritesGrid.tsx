@@ -153,7 +153,7 @@ export function FavoritesGrid({
                       onClick={e => {
                         e.stopPropagation()
                       }}
-                      className="pointer-events-auto absolute top-2 left-2 z-10 size-8 rounded-md shadow-sm md:size-7"
+                      className="pointer-events-auto absolute top-2 left-2 z-10 size-8 rounded-md md:size-7"
                     />
                   )}
 

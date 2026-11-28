@@ -149,7 +149,7 @@ export function ManagementPanel({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="bg-background/95 border-border flex items-center gap-1 overflow-hidden rounded-3xl border px-3 shadow-2xl backdrop-blur-md"
+            className="bg-surface-container border-border flex items-center gap-1 overflow-hidden rounded-3xl border px-3"
             style={{ height: 48 }}
           >
             {/* 全选/取消 */}
@@ -276,7 +276,7 @@ export function ManagementPanel({
           >
             <Button
               size="lg"
-              className="bg-background text-foreground border-border hover:bg-accent h-12 w-12 rounded-full border shadow-lg"
+              className="bg-background text-foreground border-border hover:bg-accent h-12 w-12 rounded-full border"
               onClick={onExit}
             >
               <Edit3 className="size-5" />

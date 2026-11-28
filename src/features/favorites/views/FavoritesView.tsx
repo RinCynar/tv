@@ -128,7 +128,7 @@ export default function FavoritesView() {
   return (
     <div className="min-h-full">
       {/* 页面头部 */}
-      <header className="border-border bg-sidebar/80 sticky top-0 z-20 border-b backdrop-blur-md">
+      <header className="border-border bg-surface-container sticky top-0 z-20 border-b">
         <div className="px-4 py-1.5 md:py-2">
           <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
             <div className="min-w-0 flex-1">

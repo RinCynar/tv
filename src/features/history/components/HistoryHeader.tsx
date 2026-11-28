@@ -90,7 +90,7 @@ export function HistoryHeader({
   )
 
   return (
-    <header className="border-border bg-sidebar/80 sticky top-0 z-20 border-b backdrop-blur-md">
+    <header className="border-border bg-surface-container sticky top-0 z-20 border-b">
       <div className="flex h-14 items-center gap-2 px-4">
         <div className="flex min-w-0 shrink items-center gap-2">
           <h1 className="shrink-0 text-base font-bold md:text-lg">观看历史</h1>
