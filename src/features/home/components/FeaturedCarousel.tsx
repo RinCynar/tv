@@ -129,7 +129,7 @@ export function FeaturedCarousel({
         <AspectRatio ratio={getAspectRatio()} className="bg-muted overflow-hidden rounded-lg">
           <Skeleton className="h-full w-full rounded-lg" />
           {/* 骨架屏遮罩层 - 移动端/平板 */}
-          <div className="absolute inset-0 flex min-h-0 flex-col justify-end rounded-lg bg-gradient-to-t from-black/90 via-black/50 via-60% to-transparent px-6 pt-4 pb-6 md:px-8 md:pb-8 lg:hidden">
+          <div className="absolute inset-0 flex min-h-0 flex-col justify-end rounded-lg bg-gradient-to-t from-background via-background/65 via-60% to-transparent px-6 pt-4 pb-6 md:px-8 md:pb-8 lg:hidden">
             <Skeleton className="mb-3 h-8 w-36 md:mb-4 md:h-10 md:w-48" />
             <Skeleton className="mb-2 h-3 w-2/3 md:h-4" />
             <Skeleton className="mb-3 h-3 w-1/2 md:mb-4 md:h-4" />
@@ -139,7 +139,7 @@ export function FeaturedCarousel({
             </div>
           </div>
           {/* 骨架屏遮罩层 - 桌面端 */}
-          <div className="absolute inset-0 hidden flex-col justify-end rounded-lg bg-gradient-to-r from-black/90 via-black/50 via-40% to-transparent px-16 pt-25 pb-16 lg:flex">
+          <div className="absolute inset-0 hidden flex-col justify-end rounded-lg bg-gradient-to-r from-background via-background/65 via-40% to-transparent px-16 pt-25 pb-16 lg:flex">
             <Skeleton className="mb-8 h-20 w-80 xl:h-24 xl:w-96" />
             <Skeleton className="mb-2 h-4 w-2/3 max-w-2xl" />
             <Skeleton className="mb-5 h-4 w-1/2 max-w-xl" />
@@ -224,7 +224,7 @@ export function FeaturedCarousel({
 
                   {/* 遮罩层 - 移动端/平板从下到上渐变 */}
                   <div
-                    className={`absolute inset-0 flex min-h-0 flex-col justify-end rounded-lg bg-gradient-to-t from-black/90 via-black/50 via-60% to-transparent px-6 pt-4 pb-6 transition-opacity duration-500 ease-out md:px-8 md:pb-8 lg:hidden ${isActive ? 'opacity-100' : 'opacity-0'} `}
+                    className={`absolute inset-0 flex min-h-0 flex-col justify-end rounded-lg bg-gradient-to-t from-background via-background/65 via-60% to-transparent px-6 pt-4 pb-6 transition-opacity duration-500 ease-out md:px-8 md:pb-8 lg:hidden ${isActive ? 'opacity-100' : 'opacity-0'} `}
                   >
                     {/* Logo图片或标题文字 - 移动端/平板 */}
                     <div
@@ -237,13 +237,13 @@ export function FeaturedCarousel({
                           className="max-h-12 max-w-[180px] object-contain md:max-h-16 md:max-w-[240px]"
                         />
                       ) : (
-                        <h2 className="text-xl font-bold text-white md:text-2xl">{item.title}</h2>
+                        <h2 className="text-xl font-bold text-foreground md:text-2xl">{item.title}</h2>
                       )}
                     </div>
 
                     {/* 介绍 - 移动端/平板，使用min-h-0允许收缩 */}
                     <p
-                      className={`mb-2 line-clamp-2 min-h-0 shrink text-xs text-white/80 transition-all delay-150 duration-500 ease-out md:mb-4 md:line-clamp-3 md:max-w-md md:text-sm ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} `}
+                      className={`mb-2 line-clamp-2 min-h-0 shrink text-xs text-foreground/80 transition-all delay-150 duration-500 ease-out md:mb-4 md:line-clamp-3 md:max-w-md md:text-sm ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} `}
                     >
                       {item.overview}
                     </p>
@@ -269,7 +269,7 @@ export function FeaturedCarousel({
                                 <Button
                                   size="sm"
                                   variant="secondary"
-                                  className="h-7 shrink-0 gap-1 rounded-full bg-white/30 px-2.5 text-xs font-semibold text-white hover:bg-white/40"
+                                  className="h-7 shrink-0 gap-1 rounded-full bg-background/20 px-2.5 text-xs font-semibold text-foreground hover:bg-background/30"
                                 >
                                   <MoreHorizontal className="size-3.5" />
                                   更多
@@ -290,7 +290,7 @@ export function FeaturedCarousel({
                             <Button
                               size="sm"
                               variant="secondary"
-                              className="h-7 shrink-0 gap-1 rounded-full bg-white/30 px-2.5 text-xs font-semibold text-white hover:bg-white/40"
+                              className="h-7 shrink-0 gap-1 rounded-full bg-background/20 px-2.5 text-xs font-semibold text-foreground hover:bg-background/30"
                               onClick={() => navigate(detailPath)}
                             >
                               <Info className="size-3.5" />
@@ -326,7 +326,7 @@ export function FeaturedCarousel({
                           <Button
                             asChild
                             size="sm"
-                            className="h-8 rounded-full gap-1.5 bg-white px-3 font-semibold text-black hover:bg-white/90 md:h-9 md:gap-2 md:px-4 md:text-sm"
+                            className="h-8 rounded-full gap-1.5 bg-primary px-3 font-semibold text-primary-foreground hover:bg-primary/90 md:h-9 md:gap-2 md:px-4 md:text-sm"
                           >
                             <NavLink to={playPath}>
                               <Play className="size-3.5 fill-current md:size-4" />
@@ -338,7 +338,7 @@ export function FeaturedCarousel({
                             asChild
                             size="sm"
                             variant="secondary"
-                            className="h-8 rounded-full gap-1.5 bg-white/30 px-3 font-semibold text-white hover:bg-white/40 md:h-9 md:gap-2 md:px-4 md:text-sm"
+                            className="h-8 rounded-full gap-1.5 bg-background/20 px-3 font-semibold text-foreground hover:bg-background/30 md:h-9 md:gap-2 md:px-4 md:text-sm"
                           >
                             <NavLink to={detailPath}>
                               <Info className="size-3.5 md:size-4" />
@@ -352,7 +352,7 @@ export function FeaturedCarousel({
 
                   {/* 遮罩层 - 桌面端Netflix风格从左到右渐变 */}
                   <div
-                    className={`absolute inset-0 hidden flex-col justify-end rounded-lg bg-gradient-to-r from-black/90 via-black/50 via-40% to-transparent px-16 pt-25 pb-16 transition-opacity duration-500 ease-out lg:flex ${isActive ? 'opacity-100' : 'opacity-0'} `}
+                    className={`absolute inset-0 hidden flex-col justify-end rounded-lg bg-gradient-to-r from-background via-background/65 via-40% to-transparent px-16 pt-25 pb-16 transition-opacity duration-500 ease-out lg:flex ${isActive ? 'opacity-100' : 'opacity-0'} `}
                   >
                     {/* Logo图片或标题文字 */}
                     <div
@@ -365,7 +365,7 @@ export function FeaturedCarousel({
                           className="max-h-35 max-w-md object-contain xl:max-h-40 xl:max-w-lg"
                         />
                       ) : (
-                        <h2 className="text-2xl font-bold text-white md:text-4xl lg:text-5xl">
+                        <h2 className="text-2xl font-bold text-foreground md:text-4xl lg:text-5xl">
                           {item.title}
                         </h2>
                       )}
@@ -373,7 +373,7 @@ export function FeaturedCarousel({
 
                     {/* 介绍 */}
                     <p
-                      className={`mb-5 line-clamp-3 max-w-xl text-[0.7rem] text-white/80 transition-all delay-150 duration-500 ease-out md:max-w-2xl md:text-base ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} `}
+                      className={`mb-5 line-clamp-3 max-w-xl text-[0.7rem] text-foreground/80 transition-all delay-150 duration-500 ease-out md:max-w-2xl md:text-base ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} `}
                     >
                       {item.overview}
                     </p>
@@ -405,7 +405,7 @@ export function FeaturedCarousel({
                       <Button
                         asChild
                         size="lg"
-                        className="rounded-full gap-2 bg-white font-semibold text-black hover:bg-white/90"
+                        className="rounded-full gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
                       >
                         <NavLink to={playPath}>
                           <Play className="size-5 fill-current" />
@@ -416,7 +416,7 @@ export function FeaturedCarousel({
                         asChild
                         size="lg"
                         variant="secondary"
-                        className="rounded-full gap-2 bg-white/30 font-semibold text-white hover:bg-white/40"
+                        className="rounded-full gap-2 bg-background/20 font-semibold text-foreground hover:bg-background/30"
                       >
                         <NavLink to={detailPath}>
                           <Info className="size-5" />
