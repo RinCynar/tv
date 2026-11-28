@@ -41,16 +41,15 @@ export function PlayerHeroSection({
           loading="lazy"
         />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black" />
+        <div className="absolute inset-0 bg-gradient-to-br from-surface-container-high to-surface-container-highest" />
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/74 via-45% to-black/35" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/45 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(239,68,68,0.22),transparent_42%)]" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/65 via-50% to-background/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background/85 via-transparent to-transparent" />
 
       <Button
         variant="ghost"
-        className="absolute top-2.5 left-2.5 z-20 h-8 rounded-full px-2.5 !bg-transparent text-white/90 transition-colors hover:!bg-transparent hover:text-white sm:top-3 sm:left-3 sm:h-9 sm:px-3"
+        className="absolute top-2.5 left-2.5 z-20 h-8 rounded-full px-2.5 !bg-transparent text-foreground/90 transition-colors hover:!bg-transparent hover:text-primary sm:top-3 sm:left-3 sm:h-9 sm:px-3"
         onClick={onBack}
       >
         <ArrowLeft className="size-4" />
@@ -61,42 +60,42 @@ export function PlayerHeroSection({
         <div className="grid items-end gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_132px] lg:gap-6">
           <div className="space-y-4 lg:max-w-4xl">
             <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 sm:gap-2">
-              <Badge className="h-5 shrink-0 rounded-full bg-white/16 px-2 text-[10px] text-white hover:bg-white/24 sm:h-6 sm:px-2.5 sm:text-[11px] md:h-7 md:px-3 md:text-xs">
+              <Badge variant="outline" className="h-5 shrink-0 rounded-full bg-background/20 px-2 text-[10px] text-foreground hover:bg-background/30 sm:h-6 sm:px-2.5 sm:text-[11px] md:h-7 md:px-3 md:text-xs">
                 {modeLabel}
               </Badge>
               {mediaTypeText && (
-                <Badge className="h-5 shrink-0 rounded-full bg-white/16 px-2 text-[10px] text-white hover:bg-white/24 sm:h-6 sm:px-2.5 sm:text-[11px] md:h-7 md:px-3 md:text-xs">
+                <Badge variant="outline" className="h-5 shrink-0 rounded-full bg-background/20 px-2 text-[10px] text-foreground hover:bg-background/30 sm:h-6 sm:px-2.5 sm:text-[11px] md:h-7 md:px-3 md:text-xs">
                   {tmdbMediaType === 'tv' ? <Tv className="size-3.5" /> : <Film className="size-3.5" />}
                   {mediaTypeText}
                 </Badge>
               )}
-              <Badge className="h-5 shrink-0 rounded-full bg-red-600/88 px-2 text-[10px] text-white hover:bg-red-600 sm:h-6 sm:px-2.5 sm:text-[11px] md:h-7 md:px-3 md:text-xs">
+              <Badge variant="outline" className="h-5 shrink-0 rounded-full bg-destructive/80 px-2 text-[10px] text-destructive-foreground hover:bg-destructive sm:h-6 sm:px-2.5 sm:text-[11px] md:h-7 md:px-3 md:text-xs">
                 <Sparkles className="size-3.5" />
                 {sourceName}
               </Badge>
             </div>
 
             <div className="space-y-1.5 sm:space-y-2 md:space-y-2.5">
-              <h1 className="line-clamp-2 text-xl leading-tight font-semibold tracking-tight text-white sm:text-2xl md:text-3xl lg:text-4xl">
+              <h1 className="line-clamp-2 text-xl leading-tight font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl lg:text-4xl">
                 {title}
               </h1>
-              <p className="line-clamp-2 text-xs leading-5 text-white/80 sm:line-clamp-3 sm:text-sm sm:leading-6 md:line-clamp-4 md:text-[15px]">
+              <p className="line-clamp-2 text-xs leading-5 text-foreground/80 sm:line-clamp-3 sm:text-sm sm:leading-6 md:line-clamp-4 md:text-[15px]">
                 {overview || '暂无剧情简介'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs md:text-sm">
-              <Badge className="h-5 rounded-full bg-white/16 px-2 text-white hover:bg-white/22 sm:h-auto sm:px-3">
+              <Badge variant="outline" className="h-5 rounded-full bg-background/20 px-2 text-foreground hover:bg-background/30 sm:h-auto sm:px-3">
                 当前 {currentEpisodeText}
               </Badge>
-              <Badge className="h-5 rounded-full bg-white/16 px-2 text-white hover:bg-white/22 sm:h-auto sm:px-3">
+              <Badge variant="outline" className="h-5 rounded-full bg-background/20 px-2 text-foreground hover:bg-background/30 sm:h-auto sm:px-3">
                 总计 {totalEpisodeText}
               </Badge>
             </div>
           </div>
 
           {posterPath ? (
-            <div className="hidden overflow-hidden rounded-lg border border-white/20 bg-black/35 shadow-xl lg:block">
+            <div className="hidden overflow-hidden rounded-lg border border-border bg-surface-container lg:block">
               <img src={getPosterUrl(posterPath, 'w342')} alt={title} className="aspect-[2/3] w-full object-cover" />
             </div>
           ) : (

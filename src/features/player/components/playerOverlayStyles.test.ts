@@ -14,6 +14,9 @@ const readSrc = (relativeUrl: string) =>
 
 const css = readSrc('../../../app/styles/main.css')
 const playerSource = readSrc('./UnifiedPlayer.tsx')
+const playerHeroSource = readSrc('./PlayerHeroSection.tsx')
+const playerInfoSource = readSrc('./PlayerInfoAndRecommendations.tsx')
+const playerSkeletonSource = readSrc('./PlayerLoadingSkeleton.tsx')
 
 describe('morph-loading shape-morphing indicator', () => {
   it('defines shape-morphing keyframes and removes the linear progress bar', () => {
@@ -74,4 +77,39 @@ describe('player overlay token contract', () => {
     expect(playerSource).toContain("art.video.style.background = 'var(--background)'")
     expect(playerSource).not.toContain("art.video.style.background = '#000'")
   })
+})
+
+describe('player tokenized screens token contract', () => {
+  const tokenizedScreens: Array<[string, string]> = [
+    ['PlayerHeroSection', playerHeroSource],
+    ['PlayerInfoAndRecommendations', playerInfoSource],
+    ['PlayerLoadingSkeleton', playerSkeletonSource],
+  ]
+
+  const forbiddenTokenClasses = [
+    'bg-white',
+    'text-white',
+    'border-white',
+    'from-black',
+    'via-black',
+    'to-black',
+    'bg-black',
+    'from-zinc',
+    'via-zinc',
+    'to-zinc',
+    'bg-red-600',
+    'text-amber-400',
+    'shadow-xl',
+    'rgba(',
+    'blur',
+  ]
+
+  for (const [name, source] of tokenizedScreens) {
+    it(`${name} uses theme tokens, not hardcoded colors`, () => {
+      for (const forbidden of forbiddenTokenClasses) {
+        expect(source).not.toContain(forbidden)
+      }
+      expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}/)
+    })
+  }
 })

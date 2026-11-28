@@ -11,7 +11,7 @@ export function PlayerLoadingSkeleton({ mode = 'tmdb' }: PlayerLoadingSkeletonPr
     <div className="space-y-4 md:space-y-5">
       {isTmdbMode && (
         <section className="relative overflow-hidden rounded-lg border border-border/60 bg-card/45">
-          <div className="absolute inset-0 bg-gradient-to-br from-zinc-500/10 via-transparent to-zinc-500/5" />
+          <div className="absolute inset-0 bg-gradient-to-br from-muted/40 via-transparent to-muted/20" />
 
           <div className="relative z-10 flex min-h-[235px] flex-col justify-end p-3.5 pt-14 sm:min-h-[280px] sm:p-4 sm:pt-16 md:min-h-[340px] md:p-6 md:pt-16 lg:min-h-[400px] lg:p-7 lg:pt-20">
             <Skeleton className="absolute top-2.5 left-2.5 h-8 w-20 rounded-full sm:top-3 sm:left-3 sm:h-9 sm:w-24" />
