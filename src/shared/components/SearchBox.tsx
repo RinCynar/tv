@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { Search, X, ArrowLeft, History, Trash2 } from 'lucide-react'
+import { Search, ArrowLeft, History, Trash2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 import { Input } from '@/shared/components/ui/input'
@@ -53,11 +53,6 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
     if (event.key === 'Escape') {
       setIsDropdownOpen(false)
     }
-  }
-
-  const handleClear = () => {
-    setInputContent('')
-    clearSuggestions()
   }
 
   const handleInputChange = (value: string) => {
@@ -228,32 +223,24 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
               <Input
                 ref={desktopInputRef}
                 placeholder="搜索"
-                className="h-7 text-sm shadow-none rounded-md rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
+                className="h-10 w-full rounded-full shadow-none pl-10 pr-11 text-sm overflow-ellipsis focus-visible:ring-1"
                 value={inputContent}
                 onChange={e => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
               />
-              {inputContent.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-[88px] -translate-y-1/2 transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              )}
-              <Button
+              <button
+                type="button"
                 disabled={inputContent.length === 0}
-                className="bg-accent text-accent-foreground hover:bg-accent h-7 w-20 rounded-md rounded-l-none"
                 onClick={() => {
                   searchMovie(inputContent)
                   setIsDropdownOpen(false)
                 }}
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors disabled:pointer-events-none disabled:opacity-50"
               >
-                <Search className="text-primary" size={20} />
-              </Button>
+                <Search className="size-4" />
+              </button>
             </div>
           </PopoverAnchor>
           <PopoverContent
@@ -284,34 +271,26 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 <Input
                   ref={mobileInputRef}
                   placeholder="搜索"
-                  className="h-7 text-sm shadow-none rounded-md rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
+                  className="h-10 w-full rounded-full shadow-none pl-10 pr-11 text-sm overflow-ellipsis focus-visible:ring-1"
                   value={inputContent}
                   onChange={e => handleInputChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
                 />
-                {inputContent.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-[56px] z-10 -translate-y-1/2 transition-colors"
-                  >
-                    <X size={16} />
-                  </button>
-                )}
                 <MotionButton
+                  type="button"
                   disabled={inputContent.length === 0}
-                  className="bg-accent text-accent-foreground hover:bg-accent h-7 w-12 rounded-md rounded-l-none"
                   onClick={() => {
                     searchMovie(inputContent)
                     setIsDropdownOpen(false)
                   }}
+                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 z-10 -translate-y-1/2 transition-colors"
                   layout
                 >
                   {isMobileSearchOpen && (
                     <motion.span layoutId="mobile-search-icon">
-                      <Search className="text-primary" size={18} />
+                      <Search className="size-4" />
                     </motion.span>
                   )}
                 </MotionButton>
