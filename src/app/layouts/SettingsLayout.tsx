@@ -95,7 +95,7 @@ export default function SettingsLayout() {
 
   return (
     <div className="min-h-[90vh] pb-8">
-      <header className="border-border bg-sidebar/80 sticky top-0 z-20 border-b">
+      <header className="border-border bg-sidebar sticky top-0 z-20 border-b">
         <div className="py-1.5 md:py-3">
           <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
             <Button
@@ -125,8 +125,7 @@ export default function SettingsLayout() {
                 }}
                 layoutId="settings-tab-underline"
                 listClassName="border-b border-transparent"
-                leftEdgeClassName="from-sidebar via-sidebar/72 to-transparent"
-                rightEdgeClassName="from-sidebar via-sidebar/72 to-transparent"
+                showEdgeHint={false}
               />
             </div>
           </div>
