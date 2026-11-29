@@ -228,7 +228,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
               <Input
                 ref={desktopInputRef}
                 placeholder="搜索"
-                className="h-9 rounded-full rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
+                className="h-7 text-sm shadow-none rounded-md rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
                 value={inputContent}
                 onChange={e => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -246,7 +246,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
               )}
               <Button
                 disabled={inputContent.length === 0}
-                className="bg-accent text-accent-foreground hover:bg-accent h-9 w-20 rounded-full rounded-l-none"
+                className="bg-accent text-accent-foreground hover:bg-accent h-7 w-20 rounded-md rounded-l-none"
                 onClick={() => {
                   searchMovie(inputContent)
                   setIsDropdownOpen(false)
@@ -284,7 +284,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 <Input
                   ref={mobileInputRef}
                   placeholder="搜索"
-                  className="h-9 rounded-full rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
+                  className="h-7 text-sm shadow-none rounded-md rounded-r-none pr-8 pl-10 overflow-ellipsis focus-visible:ring-1"
                   value={inputContent}
                   onChange={e => handleInputChange(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -302,7 +302,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 )}
                 <MotionButton
                   disabled={inputContent.length === 0}
-                  className="bg-accent text-accent-foreground hover:bg-accent h-9 w-12 rounded-full rounded-l-none"
+                  className="bg-accent text-accent-foreground hover:bg-accent h-7 w-12 rounded-md rounded-l-none"
                   onClick={() => {
                     searchMovie(inputContent)
                     setIsDropdownOpen(false)
