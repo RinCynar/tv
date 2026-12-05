@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { Search, ArrowLeft, History, Trash2 } from 'lucide-react'
+import { Search, Terminal, ArrowLeft, History, Trash2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 import { Input } from '@/shared/components/ui/input'
@@ -216,7 +216,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
         <Popover open={shouldShowDropdown && !isMobileSearchOpen}>
           <PopoverAnchor asChild>
             <div className="relative hidden w-full sm:flex">
-              <Search
+              <Terminal
                 className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
                 size={18}
               />
@@ -264,7 +264,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
               }`}
             >
               <div className="relative flex w-full">
-                <Search
+                <Terminal
                   className="text-muted-foreground absolute top-1/2 left-3 z-10 -translate-y-1/2"
                   size={18}
                 />
