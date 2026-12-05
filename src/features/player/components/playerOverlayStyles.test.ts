@@ -19,10 +19,16 @@ const playerInfoSource = readSrc('./PlayerInfoAndRecommendations.tsx')
 const playerSkeletonSource = readSrc('./PlayerLoadingSkeleton.tsx')
 
 describe('morph-loading shape-morphing indicator', () => {
-  it('defines shape-morphing keyframes and removes the linear progress bar', () => {
+  it('defines spring-driven shape-morphing keyframes and removes the linear progress bar', () => {
     expect(css).toContain('@keyframes morph-loading')
     // Shape-morphing: border-radius changes across keyframes (not a pure spinner).
     expect(css).toMatch(/@keyframes morph-loading[\s\S]*border-radius/)
+    // Rotation is retained while the single shape morphs.
+    expect(css).toMatch(/@keyframes morph-loading[\s\S]*rotate\(/)
+    // The shape morphs through a sequence of stops, not a fixed circle.
+    const morphBlock = css.match(/@keyframes morph-loading[\s\S]*?\n}/)?.[0] ?? ''
+    const morphStops = morphBlock.match(/border-radius/g) ?? []
+    expect(morphStops.length).toBeGreaterThan(3)
     expect(css).not.toContain('@keyframes progress-indeterminate')
   })
 })
@@ -34,6 +40,9 @@ describe('Spinner indicator', () => {
     expect(html).toContain('morph-loading')
     expect(html).not.toContain('animate-spin')
     expect(html).not.toContain('border-t-transparent')
+    // The morph is driven by a spring-derived curve, not a linear ease-in-out.
+    expect(html).toContain('cubic-bezier')
+    expect(html).not.toContain('ease-in-out')
   })
 })
 
@@ -43,6 +52,9 @@ describe('player overlay token contract', () => {
     expect(playerSource).toMatch(
       /matchingNoticeText[\s\S]*animate-\[morph-loading_/,
     )
+    // The morph rides on a spring-derived curve, not a linear ease-in-out.
+    expect(playerSource).toMatch(/animate-\[morph-loading_[\s\S]*cubic-bezier/)
+    expect(playerSource).not.toContain('ease-in-out')
     // No circular animate-spin loader remains in the overlay notices.
     expect(playerSource).not.toMatch(/animate-spin/)
   })

@@ -38,7 +38,7 @@ const LoadingFallback = () => {
         <div
           className="bg-primary h-12 w-12"
           style={{
-            animation: 'morph-loading 1.5s infinite ease-in-out',
+            animation: 'morph-loading 1.5s infinite cubic-bezier(0.34, 1.56, 0.64, 1)',
           }}
         />
       </div>

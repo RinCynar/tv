@@ -17,7 +17,7 @@ function Spinner({ className, size = "md", label, ...props }: SpinnerProps) {
     <div className={cn("flex flex-col items-center gap-2", className)} {...props}>
       <div className={cn("bg-primary/20 rounded-full relative overflow-hidden", sizeClasses[size])}>
         <div
-          className="bg-primary h-full w-full animate-[morph-loading_1.5s_infinite_ease-in-out]"
+          className="bg-primary h-full w-full animate-[morph-loading_1.5s_infinite_cubic-bezier(0.34,1.56,0.64,1)]"
         />
       </div>
       {label && <span className="text-sm text-muted-foreground">{label}</span>}
