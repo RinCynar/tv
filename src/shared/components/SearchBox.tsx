@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { Search, Terminal, ArrowLeft, History, Trash2 } from 'lucide-react'
+import { Search, Terminal, ArrowLeft, History, Trash2, X } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 import { Input } from '@/shared/components/ui/input'
@@ -62,6 +62,12 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
     } else {
       clearSuggestions()
     }
+  }
+
+  const handleClear = (ref: React.RefObject<HTMLInputElement | null>) => {
+    setInputContent('')
+    clearSuggestions()
+    ref.current?.focus()
   }
 
   const handleFocus = () => {
@@ -216,31 +222,42 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
         <Popover open={shouldShowDropdown && !isMobileSearchOpen}>
           <PopoverAnchor asChild>
             <div className="relative hidden w-full sm:flex">
-              <Terminal
-                className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
-                size={18}
-              />
-              <Input
-                ref={desktopInputRef}
-                placeholder="搜索"
-                className="h-10 w-full rounded-full shadow-none pl-10 pr-11 text-sm overflow-ellipsis focus-visible:ring-1"
-                value={inputContent}
-                onChange={e => handleInputChange(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-              />
-              <button
-                type="button"
-                disabled={inputContent.length === 0}
-                onClick={() => {
-                  searchMovie(inputContent)
-                  setIsDropdownOpen(false)
-                }}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50"
-              >
-                <Search className="size-4" />
-              </button>
+              <div className="relative flex w-full items-center rounded-full border border-input bg-transparent shadow-none dark:bg-input/30 focus-within:border-ring">
+                <Terminal
+                  className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+                  size={18}
+                />
+                <Input
+                  ref={desktopInputRef}
+                  placeholder="搜索"
+                  className="h-10 w-full flex-1 border-0 bg-transparent shadow-none pl-10 pr-2 text-sm overflow-ellipsis focus-visible:ring-1"
+                  value={inputContent}
+                  onChange={e => handleInputChange(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  onFocus={handleFocus}
+                  onBlur={handleBlur}
+                />
+                {inputContent.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleClear(desktopInputRef)}
+                    className="text-muted-foreground hover:text-foreground flex items-center justify-center p-1 transition-colors"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+                <Button
+                  type="button"
+                  disabled={inputContent.length === 0}
+                  onClick={() => {
+                    searchMovie(inputContent)
+                    setIsDropdownOpen(false)
+                  }}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-full px-3 transition-colors"
+                >
+                  <Search className="size-4" />
+                </Button>
+              </div>
             </div>
           </PopoverAnchor>
           <PopoverContent
@@ -263,7 +280,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                   : 'pointer-events-none scale-95 opacity-0'
               }`}
             >
-              <div className="relative flex w-full">
+              <div className="relative flex w-full items-center rounded-full border border-input bg-transparent shadow-none dark:bg-input/30 focus-within:border-ring">
                 <Terminal
                   className="text-muted-foreground absolute top-1/2 left-3 z-10 -translate-y-1/2"
                   size={18}
@@ -271,13 +288,22 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                 <Input
                   ref={mobileInputRef}
                   placeholder="搜索"
-                  className="h-10 w-full rounded-full shadow-none pl-10 pr-11 text-sm overflow-ellipsis focus-visible:ring-1"
+                  className="h-10 w-full flex-1 border-0 bg-transparent shadow-none pl-10 pr-2 text-sm overflow-ellipsis focus-visible:ring-1"
                   value={inputContent}
                   onChange={e => handleInputChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
                 />
+                {inputContent.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleClear(mobileInputRef)}
+                    className="text-muted-foreground hover:text-foreground flex items-center justify-center p-1 transition-colors"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
                 <MotionButton
                   type="button"
                   disabled={inputContent.length === 0}
@@ -285,7 +311,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                     searchMovie(inputContent)
                     setIsDropdownOpen(false)
                   }}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 absolute top-1/2 right-1.5 z-10 -translate-y-1/2 rounded-full transition-colors"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-full px-3 transition-colors"
                   layout
                 >
                   {isMobileSearchOpen && (
