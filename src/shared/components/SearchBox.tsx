@@ -237,7 +237,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                   searchMovie(inputContent)
                   setIsDropdownOpen(false)
                 }}
-                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors disabled:pointer-events-none disabled:opacity-50"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50"
               >
                 <Search className="size-4" />
               </button>
@@ -285,7 +285,7 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
                     searchMovie(inputContent)
                     setIsDropdownOpen(false)
                   }}
-                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 z-10 -translate-y-1/2 transition-colors"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 absolute top-1/2 right-1.5 z-10 -translate-y-1/2 rounded-full transition-colors"
                   layout
                 >
                   {isMobileSearchOpen && (
