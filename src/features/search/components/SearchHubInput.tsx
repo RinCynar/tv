@@ -125,7 +125,7 @@ export function SearchHubInput({
       <Popover open={shouldShowDropdown}>
         <PopoverAnchor asChild>
           <div className="relative flex w-full">
-            <div className="relative flex w-full items-center rounded-full border border-input bg-transparent shadow-none dark:bg-input/30 focus-within:border-ring">
+            <div className="relative flex w-full items-center rounded-full border border-input bg-muted shadow-none dark:bg-input/30 focus-within:border-ring">
               <Search
                 className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
                 size={18}
@@ -133,7 +133,7 @@ export function SearchHubInput({
               <Input
                 ref={inputRef}
                 placeholder="搜索电影、剧集..."
-                className="h-11 w-full flex-1 border-0 bg-transparent shadow-none pl-10 pr-2 text-base focus-visible:ring-1"
+                className="h-11 w-full flex-1 border-0 bg-transparent shadow-none pl-10 pr-2 text-base focus-visible:ring-1 dark:bg-transparent"
                 value={inputValue}
                 onChange={e => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
