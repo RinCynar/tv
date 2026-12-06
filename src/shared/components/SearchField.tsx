@@ -16,6 +16,15 @@ const SIZE_HEIGHT: Record<SearchFieldSize, string> = {
   lg: 'h-11',
 }
 
+// Explicit width for the magnifier pill, sized so its width clearly exceeds its
+// height and it reads as an elongated pill rather than a circle. A fixed width
+// cannot be reduced by the shared Button's base `has-[>svg]:px-3` padding, so
+// the pill ratio is guaranteed even though the button has a direct `<svg>` child.
+const SIZE_BUTTON_W: Record<SearchFieldSize, string> = {
+  md: 'w-14',
+  lg: 'w-16',
+}
+
 const SIZE_INPUT_TEXT: Record<SearchFieldSize, string> = {
   md: 'text-sm',
   lg: 'text-base md:text-base',
@@ -62,8 +71,9 @@ export interface SearchFieldProps {
  *
  * Renders one rounded-pill capsule with a left Terminal (">_") icon, a fully
  * transparent input, a clear (X) button, and the single magnifier button flush
- * against the capsule's right inner padding (pr-3, symmetric with the left icon
- * left-3). No shadow, blur, or backdrop-filter; colors come from theme tokens.
+ * against the capsule's inner right edge (no container right padding; the
+ * button fills the right end). No shadow, blur, or backdrop-filter; colors
+ * come from theme tokens.
  *
  * The component is structural: it holds no search-store or dropdown logic. All
  * differences between call sites (size, placeholder, mobile interaction, search
@@ -107,7 +117,8 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
     const buttonClasses = cn(
       'bg-primary text-primary-foreground hover:bg-primary/90',
       SIZE_HEIGHT[size],
-      'rounded-full px-3 py-0 transition-colors',
+      'rounded-full py-0 transition-colors',
+      SIZE_BUTTON_W[size],
       buttonClassName,
     )
 
@@ -145,7 +156,7 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
       <div
         ref={ref}
         className={cn(
-          'relative flex items-center rounded-full bg-muted shadow-none dark:bg-input/30 focus-within:border focus-within:border-ring pr-3',
+          'relative flex items-center rounded-full bg-muted shadow-none dark:bg-input/30 focus-within:border focus-within:border-ring',
           SIZE_HEIGHT[size],
           className,
         )}
