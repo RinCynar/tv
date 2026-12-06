@@ -1,14 +1,14 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import { Search, Terminal, ArrowLeft, History, Trash2, X } from 'lucide-react'
+import { Search, ArrowLeft, History, Trash2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 
-import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
 import { Popover, PopoverContent, PopoverAnchor } from '@/shared/components/ui/popover'
 import { useSearch, useSearchHistory, useSearchSuggestions } from '@/shared/hooks'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
+import { SearchField } from '@/shared/components/SearchField'
 
-// 创建支持 motion 的 Button 组件
+// Create motion-enabled Button component
 const MotionButton = motion.create(Button)
 
 interface SearchBoxProps {
@@ -45,16 +45,6 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
     action()
   }
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      searchMovie(inputContent)
-      setIsDropdownOpen(false)
-    }
-    if (event.key === 'Escape') {
-      setIsDropdownOpen(false)
-    }
-  }
-
   const handleInputChange = (value: string) => {
     setInputContent(value)
     if (value.trim()) {
@@ -62,12 +52,6 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
     } else {
       clearSuggestions()
     }
-  }
-
-  const handleClear = (ref: React.RefObject<HTMLInputElement | null>) => {
-    setInputContent('')
-    clearSuggestions()
-    ref.current?.focus()
   }
 
   const handleFocus = () => {
@@ -138,6 +122,15 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
       }
     }
   }, [])
+
+  const handleSearch = () => {
+    searchMovie(inputContent)
+    setIsDropdownOpen(false)
+  }
+
+  const handleEscape = () => {
+    setIsDropdownOpen(false)
+  }
 
   // 下拉框内容组件
   const DropdownContent = ({ isMobile = false }: { isMobile?: boolean }) => (
@@ -221,42 +214,19 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
         {/* 桌面端搜索框 */}
         <Popover open={shouldShowDropdown && !isMobileSearchOpen}>
           <PopoverAnchor asChild>
-            <div className="relative hidden w-full items-center rounded-full bg-muted shadow-none dark:bg-input/30 pr-2 focus-within:border focus-within:border-ring sm:flex">
-              <Terminal
-                className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
-                size={18}
-              />
-              <Input
-                ref={desktopInputRef}
-                placeholder="搜索"
-                className="h-10 w-full flex-1 border-0 bg-transparent shadow-none rounded-none pl-10 pr-2 text-sm overflow-ellipsis focus-visible:ring-0 focus-visible:ring-transparent dark:bg-transparent"
-                value={inputContent}
-                onChange={e => handleInputChange(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-              />
-              {inputContent.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleClear(desktopInputRef)}
-                  className="text-muted-foreground hover:text-foreground flex items-center justify-center p-1 transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              )}
-              <Button
-                type="button"
-                disabled={inputContent.length === 0}
-                onClick={() => {
-                  searchMovie(inputContent)
-                  setIsDropdownOpen(false)
-                }}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-full px-3 transition-colors"
-              >
-                <Search className="size-4" />
-              </Button>
-            </div>
+            <SearchField
+              className="hidden w-full sm:flex"
+              size="md"
+              placeholder="搜索"
+              inputRef={desktopInputRef}
+              value={inputContent}
+              onValueChange={handleInputChange}
+              onSearch={handleSearch}
+              onClear={clearSuggestions}
+              onKeyDown={handleEscape}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+            />
           </PopoverAnchor>
           <PopoverContent
             className="w-[var(--radix-popover-trigger-width)] p-0"
@@ -271,53 +241,25 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
         {/* 移动端展开的搜索框 */}
         <Popover open={shouldShowDropdown && isMobileSearchOpen}>
           <PopoverAnchor asChild>
-            <div
-              className={`absolute right-4 left-12 flex items-center rounded-full bg-muted shadow-none dark:bg-input/30 pr-2 focus-within:border focus-within:border-ring transition-all duration-300 ease-out sm:hidden ${
+            <SearchField
+              className={`absolute right-4 left-12 sm:hidden transition-all duration-300 ease-out ${
                 isMobileSearchOpen
                   ? 'scale-100 opacity-100'
                   : 'pointer-events-none scale-95 opacity-0'
               }`}
-            >
-              <Terminal
-                className="text-muted-foreground absolute top-1/2 left-3 z-10 -translate-y-1/2"
-                size={18}
-              />
-              <Input
-                ref={mobileInputRef}
-                placeholder="搜索"
-                className="h-10 w-full flex-1 border-0 bg-transparent shadow-none rounded-none pl-10 pr-2 text-sm overflow-ellipsis focus-visible:ring-0 focus-visible:ring-transparent dark:bg-transparent"
-                value={inputContent}
-                onChange={e => handleInputChange(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-              />
-              {inputContent.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleClear(mobileInputRef)}
-                  className="text-muted-foreground hover:text-foreground flex items-center justify-center p-1 transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              )}
-              <MotionButton
-                type="button"
-                disabled={inputContent.length === 0}
-                onClick={() => {
-                  searchMovie(inputContent)
-                  setIsDropdownOpen(false)
-                }}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-full px-3 transition-colors"
-                layout
-              >
-                {isMobileSearchOpen && (
-                  <motion.span layoutId="mobile-search-icon">
-                    <Search className="size-4" />
-                  </motion.span>
-                )}
-              </MotionButton>
-            </div>
+              size="md"
+              placeholder="搜索"
+              inputRef={mobileInputRef}
+              value={inputContent}
+              onValueChange={handleInputChange}
+              onSearch={handleSearch}
+              onClear={clearSuggestions}
+              onKeyDown={handleEscape}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              motionLayoutId="mobile-search-icon"
+              motionIconVisible={isMobileSearchOpen}
+            />
           </PopoverAnchor>
           <PopoverContent
             className="w-[calc(100vw-64px)] p-0"
