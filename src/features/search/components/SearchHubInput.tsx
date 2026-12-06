@@ -130,7 +130,6 @@ export function SearchHubInput({
             onKeyDown={handleKeyDown}
             onFocus={handleFocus}
             onBlur={handleBlur}
-            buttonClassName="bg-accent hover:bg-accent/80 text-primary"
           />
         </PopoverAnchor>
         <PopoverContent
