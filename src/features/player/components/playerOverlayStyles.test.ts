@@ -6,57 +6,97 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Spinner } from '@/shared/components/ui/spinner'
 
 // Backend-free style-contract checks for the player overlay token port and the
-// compliant shape-morphing loading indicator. These verify the styling contract
+// official M3 Expressive loading indicator. These verify the styling contract
 // without needing a configured playback backend.
 
 const readSrc = (relativeUrl: string) =>
   readFileSync(fileURLToPath(new URL(relativeUrl, import.meta.url)), 'utf8')
 
 const css = readSrc('../../../app/styles/main.css')
+const indicatorSource = readSrc('../../../shared/components/ui/m3-loading-indicator.tsx')
 const playerSource = readSrc('./UnifiedPlayer.tsx')
 const playerHeroSource = readSrc('./PlayerHeroSection.tsx')
 const playerInfoSource = readSrc('./PlayerInfoAndRecommendations.tsx')
 const playerSkeletonSource = readSrc('./PlayerLoadingSkeleton.tsx')
 
 describe('morph-loading shape-morphing indicator', () => {
-  it('defines spring-driven shape-morphing keyframes and removes the linear progress bar', () => {
-    expect(css).toContain('@keyframes morph-loading')
-    // Shape-morphing: border-radius changes across keyframes (not a pure spinner).
-    expect(css).toMatch(/@keyframes morph-loading[\s\S]*border-radius/)
-    // Rotation is retained while the single shape morphs.
-    expect(css).toMatch(/@keyframes morph-loading[\s\S]*rotate\(/)
-    // The shape morphs through a sequence of stops, not a fixed circle.
-    const morphBlock = css.match(/@keyframes morph-loading[\s\S]*?\n}/)?.[0] ?? ''
-    const morphStops = morphBlock.match(/border-radius/g) ?? []
-    expect(morphStops.length).toBeGreaterThan(3)
+  it('removes the border-radius keyframe approximation and the linear progress bar', () => {
+    // The old CSS border-radius keyframe approximation is gone.
+    expect(css).not.toContain('@keyframes morph-loading')
+    expect(css).not.toContain('border-radius')
     expect(css).not.toContain('@keyframes progress-indeterminate')
+  })
+
+  it('renders the seven official M3 shapes as closed SVG paths, not border-radius', () => {
+    for (const shape of [
+      'SoftBurst',
+      'Cookie9Sided',
+      'Pentagon',
+      'Pill',
+      'Sunny',
+      'Cookie4Sided',
+      'Oval',
+    ]) {
+      expect(indicatorSource).toContain(shape)
+    }
+    // Seven closed SVG path definitions (the shape polygon entries).
+    const pathBlocks = indicatorSource.match(/^\s+\[\[/gm) ?? []
+    expect(pathBlocks.length).toBeGreaterThanOrEqual(7)
+    // The shape is an SVG path, not a border-radius blob.
+    expect(indicatorSource).toContain('<path d={d}')
+    expect(indicatorSource).toContain('viewBox="0 0 1 1"')
+  })
+
+  it('morphs with a spring and rotates the whole indicator uniformly linearly', () => {
+    // Spring-driven path morph (Compose-style spring).
+    expect(indicatorSource).toMatch(/type: 'spring'/)
+    expect(indicatorSource).toContain('stiffness')
+    expect(indicatorSource).toContain('damping')
+    // Uniform linear rotation at the official ~4666ms turn.
+    expect(indicatorSource).toContain('type: \'tween\'')
+    expect(indicatorSource).toContain('ease: \'linear\'')
+    expect(indicatorSource).toContain('ROTATION_MS')
+    expect(indicatorSource).toContain('4666')
+  })
+
+  it('holds the first frame under prefers-reduced-motion and uses the primary token', () => {
+    expect(indicatorSource).toContain('useReducedMotion')
+    // First frame held: the initial path is the first official shape.
+    expect(indicatorSource).toContain('FIRST_PATH')
+    expect(indicatorSource).toContain('reduceMotion')
+    // Fill color comes from the primary theme token.
+    expect(indicatorSource).toContain('text-primary')
+    expect(indicatorSource).toContain('currentColor')
   })
 })
 
 describe('Spinner indicator', () => {
-  it('renders the shape-morphing indicator, not a circular spinner', () => {
+  it('renders the official M3 shape indicator, not a circular spinner', () => {
     const html = renderToStaticMarkup(createElement(Spinner, { size: 'md' }))
 
-    expect(html).toContain('morph-loading')
+    // The SVG shape indicator with the primary token and a status role.
+    expect(html).toContain('<svg')
+    expect(html).toContain('viewBox="0 0 1 1"')
+    expect(html).toContain('text-primary')
+    expect(html).toContain('role="status"')
+    // No circular spinner or border-radius morph remains.
     expect(html).not.toContain('animate-spin')
     expect(html).not.toContain('border-t-transparent')
-    // The morph is driven by a spring-derived curve, not a linear ease-in-out.
-    expect(html).toContain('cubic-bezier')
-    expect(html).not.toContain('ease-in-out')
+    expect(html).not.toContain('morph-loading')
   })
 })
 
 describe('player overlay token contract', () => {
-  it('matching-notice loader uses shape-morphing, not a circular spinner', () => {
-    // The matching-notice activity indicator must use the morph-loading approach.
+  it('matching-notice loader uses the official M3 indicator, not a circular spinner', () => {
+    // The matching-notice activity indicator uses the official M3 component.
     expect(playerSource).toMatch(
-      /matchingNoticeText[\s\S]*animate-\[morph-loading_/,
+      /matchingNoticeText[\s\S]*M3LoadingIndicator/,
     )
-    // The morph rides on a spring-derived curve, not a linear ease-in-out.
-    expect(playerSource).toMatch(/animate-\[morph-loading_[\s\S]*cubic-bezier/)
-    expect(playerSource).not.toContain('ease-in-out')
+    expect(playerSource).toContain('M3LoadingIndicator')
     // No circular animate-spin loader remains in the overlay notices.
     expect(playerSource).not.toMatch(/animate-spin/)
+    // The old border-radius morph keyframe usage is gone.
+    expect(playerSource).not.toContain('morph-loading')
   })
 
   it('overlay notices use shadcn tokens, not hardcoded colors', () => {

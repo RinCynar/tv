@@ -15,6 +15,7 @@ import {
 } from '@/shared/components/ui/collapsible'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { Spinner } from '@/shared/components/ui/spinner'
+import { M3LoadingIndicator } from '@/shared/components/ui/m3-loading-indicator'
 import { useApiStore } from '@/shared/store/apiStore'
 import { useViewingHistoryStore } from '@/shared/store/viewingHistoryStore'
 import { useSettingStore } from '@/shared/store/settingStore'
@@ -1542,9 +1543,7 @@ export default function UnifiedPlayer() {
                 {shouldShowMatchingNotice && (
                   <div className="pointer-events-auto w-[min(86vw,320px)] overflow-hidden rounded-md border border-primary/35 bg-popover">
                     <div className="flex items-center gap-2 px-3 py-2 text-xs text-popover-foreground">
-                      <span className="inline-flex size-3.5 overflow-hidden rounded-full bg-primary/20">
-                        <span className="bg-primary h-full w-full animate-[morph-loading_1.5s_infinite_cubic-bezier(0.34,1.56,0.64,1)]" />
-                      </span>
+                      <M3LoadingIndicator size="sm" />
                       <span className="truncate">{matchingNoticeText}</span>
                     </div>
                   </div>

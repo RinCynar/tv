@@ -265,54 +265,11 @@
   }
 }
 
-/* Shape-morphing loading animation.
-   Official Material 3 Expressive indeterminate progress indicator. The single
-   morphing shape loops through the default M3 organic-shape sequence
-   (SoftBurst, Cookie9Sided, Pentagon, Pill, Sunny, Cookie4Sided, Oval) from
-   androidx.compose.material3.LoadingIndicator#IndeterminateIndicatorPolygons,
-   approximated with border-radius, while a full rotation is retained.
-   Motion rides on the M3 expressive spatial spring. CSS keyframes cannot run a
-   live spring, so the timing function is a spring-derived curve
-   (cubic-bezier(0.34, 1.56, 0.64, 1)) with the characteristic overshoot and
-   undershoot of the spring model; callers apply it on each interval. */
-@keyframes morph-loading {
-  0% {
-    border-radius: 50% 50% 50% 50%;
-    transform: scale(1) rotate(0deg);
-  }
-  12.5% {
-    border-radius: 58% 42% 68% 32% / 66% 46% 54% 34%;
-    transform: scale(1.06) rotate(45deg);
-  }
-  25% {
-    border-radius: 42% 58% 42% 58% / 58% 42% 58% 42%;
-    transform: scale(1) rotate(90deg);
-  }
-  37.5% {
-    border-radius: 48% 52% 48% 52% / 52% 48% 52% 48%;
-    transform: scale(1.08) rotate(135deg);
-  }
-  50% {
-    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
-    transform: scale(1) rotate(180deg);
-  }
-  62.5% {
-    border-radius: 34% 66% 60% 40% / 60% 34% 66% 40%;
-    transform: scale(1.08) rotate(225deg);
-  }
-  75% {
-    border-radius: 55% 45% 55% 45% / 45% 55% 45% 55%;
-    transform: scale(1) rotate(270deg);
-  }
-  87.5% {
-    border-radius: 70% 30% 62% 38% / 38% 66% 34% 62%;
-    transform: scale(1.04) rotate(315deg);
-  }
-  100% {
-    border-radius: 50% 50% 50% 50%;
-    transform: scale(1) rotate(360deg);
-  }
-}
+/* Shape-morphing loading is implemented by the M3LoadingIndicator component
+   (src/shared/components/ui/m3-loading-indicator.tsx) using the official
+   Material 3 Expressive shapes as SVG paths with a Compose-style spring morph
+   and a uniform linear rotation. No corner-radius approximation is used. */
+
 
 /* 收缩动画 - 从外向中心 */
 @keyframes theme-contract {
