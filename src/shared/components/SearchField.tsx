@@ -1,13 +1,19 @@
 import { forwardRef, type RefObject } from 'react'
 import { Terminal, Search, X } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 
-// Motion-enabled Button used for the mobile expand/collapse icon morph.
+// Motion-enabled Button used for the magnifier pill so it can show M3
+// effects-spring hover tone and spatial-spring press feedback.
 const MotionButton = motion.create(Button)
+
+// Effects spring for the hover state-layer opacity change (a property change).
+const HOVER_SPRING = { type: 'spring' as const, stiffness: 500, damping: 30 }
+// Spatial spring for the press scale-back (a position/size change).
+const TAP_SPRING = { type: 'spring' as const, stiffness: 500, damping: 18, mass: 0.5 }
 
 export type SearchFieldSize = 'md' | 'lg'
 
@@ -100,6 +106,7 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
     ref,
   ) {
     const hasContent = value.trim().length > 0
+    const reduceMotion = useReducedMotion()
 
     const handleClear = () => {
       onValueChange('')
@@ -114,15 +121,41 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
       onKeyDown?.(event)
     }
 
+    // `relative` anchors the hover state-layer overlay to the pill. The hover
+    // tone is a token-driven state layer (`bg-primary`) whose opacity is
+    // spring-animated, replacing the former instant CSS `hover:bg-primary/90`.
     const buttonClasses = cn(
-      'bg-primary text-primary-foreground hover:bg-primary/90',
+      'bg-primary text-primary-foreground relative',
       SIZE_HEIGHT[size],
-      'rounded-full py-0 transition-colors',
+      'rounded-full py-0',
       SIZE_BUTTON_W[size],
       buttonClassName,
     )
 
+    // State-layer overlay: a token-driven `bg-primary` layer whose opacity is
+    // driven by an effects spring. Variant labels let the button's hover
+    // gesture propagate to this overlay; the button-level `transition` sets
+    // the spring for both entering and leaving hover.
+    const overlayVariants = {
+      rest: { opacity: 0 },
+      hover: { opacity: 0.1 },
+    }
+    const overlayTransition = reduceMotion ? { duration: 0 } : HOVER_SPRING
+
+    // The button's own gestures: a spatial-spring press compress. Under
+    // reduced motion the press compress is disabled so nothing scales.
+    const whileTap = reduceMotion ? undefined : { scale: 0.95, transition: TAP_SPRING }
+
     const renderMagnifier = () => {
+      const overlay = (
+        <motion.span
+          aria-hidden="true"
+          variants={overlayVariants}
+          transition={overlayTransition}
+          className="pointer-events-none absolute inset-0 rounded-full bg-primary"
+        />
+      )
+
       if (motionLayoutId) {
         return (
           <MotionButton
@@ -131,7 +164,11 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
             onClick={() => onSearch(value)}
             className={buttonClasses}
             layout
+            variants={{ rest: {}, hover: {} }}
+            whileHover="hover"
+            whileTap={whileTap}
           >
+            {overlay}
             {motionIconVisible && (
               <motion.span layoutId={motionLayoutId}>
                 <Search className="size-4" />
@@ -141,14 +178,18 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
         )
       }
       return (
-        <Button
+        <MotionButton
           type="button"
           disabled={!hasContent}
           onClick={() => onSearch(value)}
           className={buttonClasses}
+          variants={{ rest: {}, hover: {} }}
+          whileHover="hover"
+          whileTap={whileTap}
         >
+          {overlay}
           <Search className="size-4" />
-        </Button>
+        </MotionButton>
       )
     }
 
