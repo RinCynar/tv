@@ -15,9 +15,12 @@ const HOVER_SPRING = { type: 'spring' as const, stiffness: 500, damping: 30 }
 // Spatial spring for the press scale-back (a position/size change).
 const TAP_SPRING = { type: 'spring' as const, stiffness: 500, damping: 18, mass: 0.5 }
 // Target opacity of the hover state-layer overlay. The overlay uses the
-// `bg-primary-foreground` (on-primary) token, which is visibly different from
-// the button's `bg-primary` fill, so even a partial opacity reads as a tint.
-const HOVER_OVERLAY_OPACITY = 0.12
+// `bg-primary-foreground` (on-primary) token, a dark tone that contrasts
+// strongly with the button's light `bg-primary` fill. The opacity is raised
+// above the M3 state-layer default so the hover tone shift is clearly
+// perceptible to the eye while staying a token-driven, tonal change (no
+// hardcoded color).
+const HOVER_OVERLAY_OPACITY = 0.4
 
 export type SearchFieldSize = 'md' | 'lg'
 
