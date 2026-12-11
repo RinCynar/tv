@@ -137,9 +137,11 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
     // State-layer overlay: a token-driven `bg-primary-foreground` (on-primary)
     // layer whose opacity is driven by an effects spring. The contrasting token
     // makes the tint visible over the primary button. Variant labels let the
-    // button's hover gesture propagate to this overlay; `initial="rest"` on the
-    // button activates the `rest` label on mount so the overlay starts at
-    // opacity 0 and springs to 0.1 on hover.
+    // button's hover gesture propagate to this overlay. The overlay's own
+    // `initial="rest"` deterministically starts it at the `rest` label (opacity
+    // 0, springing to 0.1 on hover), including when the button mounts inside a
+    // lazy Suspense boundary where the parent's variant propagation does not
+    // establish the rest label on initial full-page load.
     const overlayVariants = {
       rest: { opacity: 0 },
       hover: { opacity: 0.1 },
@@ -154,6 +156,7 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
       const overlay = (
         <motion.span
           aria-hidden="true"
+          initial="rest"
           variants={overlayVariants}
           transition={overlayTransition}
           className="pointer-events-none absolute inset-0 rounded-full bg-primary-foreground"
