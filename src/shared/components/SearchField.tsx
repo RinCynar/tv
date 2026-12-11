@@ -1,4 +1,4 @@
-import { forwardRef, type RefObject } from 'react'
+import { forwardRef, useState, type RefObject } from 'react'
 import { Terminal, Search, X } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 
@@ -14,6 +14,10 @@ const MotionButton = motion.create(Button)
 const HOVER_SPRING = { type: 'spring' as const, stiffness: 500, damping: 30 }
 // Spatial spring for the press scale-back (a position/size change).
 const TAP_SPRING = { type: 'spring' as const, stiffness: 500, damping: 18, mass: 0.5 }
+// Target opacity of the hover state-layer overlay. The overlay uses the
+// `bg-primary-foreground` (on-primary) token, which is visibly different from
+// the button's `bg-primary` fill, so even a partial opacity reads as a tint.
+const HOVER_OVERLAY_OPACITY = 0.12
 
 export type SearchFieldSize = 'md' | 'lg'
 
@@ -107,6 +111,15 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
   ) {
     const hasContent = value.trim().length > 0
     const reduceMotion = useReducedMotion()
+    // Imperative hover tracking for the magnifier button. We do NOT rely on
+    // framer-motion variant propagation to drive the hover overlay: variant
+    // propagation is fragile across mount contexts (direct URL load, refresh,
+    // lazy/Suspense mount) and can leave the overlay stuck in a non-rest state,
+    // which both hides the magnifier icon at rest and breaks hover. Instead we
+    // track hover with pointer events and drive the overlay's opacity with an
+    // explicit numeric `animate`, initialized to 0 at mount so every mount
+    // context rests correctly.
+    const [hovered, setHovered] = useState(false)
 
     const handleClear = () => {
       onValueChange('')
@@ -135,17 +148,13 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
     )
 
     // State-layer overlay: a token-driven `bg-primary-foreground` (on-primary)
-    // layer whose opacity is driven by an effects spring. The contrasting token
-    // makes the tint visible over the primary button. Variant labels let the
-    // button's hover gesture propagate to this overlay. The overlay's own
-    // `initial="rest"` deterministically starts it at the `rest` label (opacity
-    // 0, springing to 0.1 on hover), including when the button mounts inside a
-    // lazy Suspense boundary where the parent's variant propagation does not
-    // establish the rest label on initial full-page load.
-    const overlayVariants = {
-      rest: { opacity: 0 },
-      hover: { opacity: 0.1 },
-    }
+    // layer. Its opacity is driven IMPERATIVELY from the `hovered` state, NOT by
+    // framer-motion variant propagation. Variant propagation is fragile across
+    // mount contexts and can leave the overlay stuck in a non-rest state, which
+    // both hides the magnifier icon at rest and breaks hover. The imperative
+    // `animate={{ opacity: hovered ? HOVER_OVERLAY_OPACITY : 0 }}` with an
+    // explicit numeric opacity is deterministic: the overlay rests at opacity 0
+    // in every mount context, so the icon is always visible at rest.
     const overlayTransition = reduceMotion ? { duration: 0 } : HOVER_SPRING
 
     // The button's own gestures: a spatial-spring press compress. Under
@@ -156,8 +165,8 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
       const overlay = (
         <motion.span
           aria-hidden="true"
-          initial="rest"
-          variants={overlayVariants}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: hovered ? HOVER_OVERLAY_OPACITY : 0 }}
           transition={overlayTransition}
           className="pointer-events-none absolute inset-0 rounded-full bg-primary-foreground"
         />
@@ -169,11 +178,10 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
             type="button"
             disabled={!hasContent}
             onClick={() => onSearch(value)}
+            onHoverStart={() => setHovered(true)}
+            onHoverEnd={() => setHovered(false)}
             className={buttonClasses}
             layout
-            initial="rest"
-            variants={{ rest: {}, hover: {} }}
-            whileHover="hover"
             whileTap={whileTap}
           >
             {overlay}
@@ -190,10 +198,9 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
           type="button"
           disabled={!hasContent}
           onClick={() => onSearch(value)}
+          onHoverStart={() => setHovered(true)}
+          onHoverEnd={() => setHovered(false)}
           className={buttonClasses}
-          initial="rest"
-          variants={{ rest: {}, hover: {} }}
-          whileHover="hover"
           whileTap={whileTap}
         >
           {overlay}
