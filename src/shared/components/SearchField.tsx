@@ -121,21 +121,25 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
       onKeyDown?.(event)
     }
 
-    // `relative` anchors the hover state-layer overlay to the pill. The hover
-    // tone is a token-driven state layer (`bg-primary`) whose opacity is
-    // spring-animated, replacing the former instant CSS `hover:bg-primary/90`.
+    // `relative` anchors the hover state-layer overlay to the pill. `hover:bg-primary`
+    // and `transition-none` neutralize the shared Button's default CSS hover
+    // (`hover:bg-primary/90` + `transition-all`) so the only hover change is the
+    // spring-driven state-layer overlay below.
     const buttonClasses = cn(
       'bg-primary text-primary-foreground relative',
       SIZE_HEIGHT[size],
       'rounded-full py-0',
       SIZE_BUTTON_W[size],
+      'hover:bg-primary transition-none',
       buttonClassName,
     )
 
-    // State-layer overlay: a token-driven `bg-primary` layer whose opacity is
-    // driven by an effects spring. Variant labels let the button's hover
-    // gesture propagate to this overlay; the button-level `transition` sets
-    // the spring for both entering and leaving hover.
+    // State-layer overlay: a token-driven `bg-primary-foreground` (on-primary)
+    // layer whose opacity is driven by an effects spring. The contrasting token
+    // makes the tint visible over the primary button. Variant labels let the
+    // button's hover gesture propagate to this overlay; `initial="rest"` on the
+    // button activates the `rest` label on mount so the overlay starts at
+    // opacity 0 and springs to 0.1 on hover.
     const overlayVariants = {
       rest: { opacity: 0 },
       hover: { opacity: 0.1 },
@@ -152,7 +156,7 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
           aria-hidden="true"
           variants={overlayVariants}
           transition={overlayTransition}
-          className="pointer-events-none absolute inset-0 rounded-full bg-primary"
+          className="pointer-events-none absolute inset-0 rounded-full bg-primary-foreground"
         />
       )
 
@@ -164,6 +168,7 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
             onClick={() => onSearch(value)}
             className={buttonClasses}
             layout
+            initial="rest"
             variants={{ rest: {}, hover: {} }}
             whileHover="hover"
             whileTap={whileTap}
@@ -183,6 +188,7 @@ export const SearchField = forwardRef<HTMLDivElement, SearchFieldProps>(
           disabled={!hasContent}
           onClick={() => onSearch(value)}
           className={buttonClasses}
+          initial="rest"
           variants={{ rest: {}, hover: {} }}
           whileHover="hover"
           whileTap={whileTap}
