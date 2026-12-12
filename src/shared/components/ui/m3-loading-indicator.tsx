@@ -18,11 +18,18 @@ import { cn } from '@/shared/lib/index'
  * cleanly.
  *
  * Motion follows R9.6 / M3 Expressive:
- *  - the shape morph rides on a Compose-style spring (path interpolation);
+ *  - the shape morph runs as a continuous uniform linear path-interpolation
+ *    loop so the shape keeps morphing smoothly with no settle, pause or reset
+ *    at cycle boundaries (a spring always decelerates to rest, which would jerk
+ *    at each boundary; the even continuous morph is the M3 indeterminate
+ *    character);
+ *  - a subtle scale pulse rides on a Compose-style spring (an effects spring
+ *    for a property change, per R9.6) giving the indicator its alive feel while
+ *    loading;
  *  - the whole indicator rotates uniformly (linear) at one turn per ~4666ms
  *    (the official GlobalRotationDuration per container cycle);
  *  - under prefers-reduced-motion the indicator HOLDS its first frame (static,
- *    no morph, no rotation);
+ *    no morph, no rotation, no pulse);
  *  - the indicator loops only while it is mounted (loading).
  *
  * Color comes from the primary theme token via currentColor.
@@ -47,10 +54,18 @@ const SIZE_CLASSES: Record<Size, string> = {
 // (androidx GlobalRotationDuration, 4666ms per container cycle).
 const ROTATION_MS = 4666
 
-// M3 expressive default spatial spring parameters (stiffness/damping used by
-// the Compose spring that drives shape morphs).
-const SPRING_STIFFNESS = 160
-const SPRING_DAMPING = 16
+// Spring parameters for the scale pulse. The shape morph runs as a uniform
+// continuous linear loop (a spring always decelerates to rest at its target,
+// which would jerk at each cycle boundary), so the spring drives the subtle
+// M3 Expressive scale pulse instead — an effects spring for a property change
+// (R9.6). Tuned for a gentle, readable breathe with light overshoot.
+const SPRING_STIFFNESS = 120
+const SPRING_DAMPING = 12
+
+// Morph loop duration: one full pass through the seven shapes, in seconds.
+// A uniform linear tween gives an even, continuous morph with no per-boundary
+// settle or reset (the modulo listener makes the 7→0 wrap seamless).
+const MORPH_MS = 2600
 
 // ---------------------------------------------------------------------------
 // The seven official M3 shape paths.
@@ -105,6 +120,7 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
 
   const rotate = useMotionValue(0)
   const progress = useMotionValue(0)
+  const scale = useMotionValue(1)
   const [d, setD] = React.useState(FIRST_PATH)
 
   // Hold the first frame under prefers-reduced-motion: no morph, no rotation.
@@ -122,42 +138,73 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
     return () => controls.stop()
   }, [rotate, reduceMotionValue])
 
-  // Morph: a single continuous spring drives one `progress` motion value from
-  // 0 through all seven shapes (0 -> SHAPE_POINTS.length) and loops. Because
-  // there is only one spring for the whole cycle, the value and its velocity
-  // stay continuous across every shape boundary — the previous design ran a
-  // separate spring per segment and reset the value to 0 at each boundary, so
-  // the morph decelerated to a near-stop and then re-launched at every shape,
-  // which read as an abrupt "snap". The listener maps the continuous progress
-  // onto the current shape pair with floor/modulo, so the path interpolates
-  // without any per-boundary kick.
+  // Scale pulse: a subtle M3 Expressive "alive" breathe on a Compose-style
+  // spring (an effects spring for a property change, per R9.6). The keyframes
+  // start and end at the same value, so the infinite loop is seamless with no
+  // reset jump at the pulse boundary.
+  React.useEffect(() => {
+    if (reduceMotionValue) return
+    const controls = animate(scale, [0.92, 1.0, 0.92], {
+      type: 'spring',
+      stiffness: SPRING_STIFFNESS,
+      damping: SPRING_DAMPING,
+      repeat: Infinity,
+    })
+    return () => controls.stop()
+  }, [scale, reduceMotionValue])
+
+  // Morph: a chain of uniform linear tweens drives one `progress` motion value
+  // through the shape cycle continuously. A spring always decelerates to rest
+  // at its target, which would jerk at each cycle boundary; the uniform linear
+  // tween gives an even, continuous morph instead. Segments are chained (not
+  // looped with repeat: Infinity) because a repeated tween resets its value to
+  // 0 at the boundary, which — even though modulo maps 7 and 0 to the same
+  // shape — spans a sample gap between the last pre-reset frame (mid last
+  // shape) and the first post-reset frame (mid first shape), producing a
+  // visible jump. Chaining starts each segment from the current value with no
+  // reset, so the morph flows seamlessly across the boundary.
   React.useEffect(() => {
     if (reduceMotionValue) return
     let cancelled = false
 
     // A single persistent listener that interpolates the current segment from
-    // the continuous progress value.
+    // the continuous progress value. Modulo wraps the loop boundary so the
+    // transition from the last shape back to the first is continuous.
     const unsubscribe = progress.on('change', (p: number) => {
       if (cancelled) return
-      // Clamp the segment index and the segment parameter so any brief spring
-      // overshoot past the target stays on the last shape instead of jumping.
-      const seg = Math.min(Math.floor(p), SHAPE_POINTS.length - 1)
-      const t = Math.min(Math.max(p - seg, 0), 1)
+      // Map the continuous progress onto a shape pair. Modulo lets the value
+      // wrap at the loop boundary so the last shape flows seamlessly into the
+      // first. t is clamped to [0, 1].
+      const seg = Math.floor(p) % SHAPE_POINTS.length
+      const t = Math.min(Math.max(p - Math.floor(p), 0), 1)
       setD(morphPath(SHAPE_POINTS[seg], SHAPE_POINTS[(seg + 1) % SHAPE_POINTS.length], t))
     })
 
-    // One spring for the entire morph cycle; it loops while mounted.
-    const controls = animate(progress, SHAPE_POINTS.length, {
-      type: 'spring',
-      stiffness: SPRING_STIFFNESS,
-      damping: SPRING_DAMPING,
-      restDelta: 0.0005,
-      repeat: Infinity,
-    })
+    let controls: ReturnType<typeof animate> | null = null
+
+    // Chain linear tweens: each segment animates progress to the next multiple
+    // of SHAPE_POINTS.length and, on completion, starts the next segment from
+    // the current value. No value reset, no boundary jump — the value and the
+    // morph stay continuous across the cycle boundary.
+    const runSegment = (target: number) => {
+      if (cancelled) return
+      controls = animate(progress, target, {
+        type: 'tween',
+        ease: 'linear',
+        duration: MORPH_MS / 1000,
+        onComplete: () => {
+          if (cancelled) return
+          runSegment(target + SHAPE_POINTS.length)
+        },
+      })
+    }
+
+    runSegment(SHAPE_POINTS.length)
+
     return () => {
       cancelled = true
       unsubscribe?.()
-      controls.stop()
+      controls?.stop()
     }
   }, [progress, reduceMotionValue])
 
@@ -167,7 +214,7 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
       aria-label={label ?? 'Loading'}
       viewBox="0 0 1 1"
       className={cn('text-primary', SIZE_CLASSES[size], className)}
-      style={{ rotate }}
+      style={{ rotate, scale }}
     >
       <path d={d} fill="currentColor" />
     </motion.svg>
