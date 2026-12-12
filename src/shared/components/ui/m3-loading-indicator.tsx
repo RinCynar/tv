@@ -208,16 +208,30 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
     }
   }, [progress, reduceMotionValue])
 
+  // The rotation is applied on an outer <motion.div> wrapper, not on the
+  // <motion.svg> itself. framer-motion v12 does not render the `rotate`
+  // motion value as a CSS/SVG transform when it is bound through `style`
+  // directly on an inline <svg> (the value is dropped and the element keeps
+  // `transform: none`). On a regular HTML element the same binding renders a
+  // real CSS `transform: rotate(...)`. The wrapper carries the size classes
+  // and the rotation; the inner <motion.svg> keeps the scale pulse (which
+  // does render on the svg) and the morphing path. The rotation stays a
+  // uniform linear tween at one turn per ROTATION_MS.
   return (
-    <motion.svg
+    <motion.div
       role="status"
       aria-label={label ?? 'Loading'}
-      viewBox="0 0 1 1"
-      className={cn('text-primary', SIZE_CLASSES[size], className)}
-      style={{ rotate, scale }}
+      className={cn(SIZE_CLASSES[size], className)}
+      style={{ rotate }}
     >
-      <path d={d} fill="currentColor" />
-    </motion.svg>
+      <motion.svg
+        viewBox="0 0 1 1"
+        className="text-primary h-full w-full"
+        style={{ scale }}
+      >
+        <path d={d} fill="currentColor" />
+      </motion.svg>
+    </motion.div>
   )
 }
 
