@@ -4,112 +4,13 @@
 
 :root {
   --radius: 0.625rem;
-
-  /* Material 3 tonal system - seed #39C5BB (teal), light scheme */
-  --background: #fafdfc;
-  --foreground: #191c1c;
-  --card: #f4f7f6;
-  --card-foreground: #191c1c;
-  --popover: #e8ebeb;
-  --popover-foreground: #191c1c;
-  --primary: #006a66;
-  --primary-foreground: #ffffff;
-  --secondary: #cce8e5;
-  --secondary-foreground: #05201e;
-  --muted: #e3e6e5;
-  --muted-foreground: #3f4948;
-  --accent: #cce8e5;
-  --accent-foreground: #05201e;
-  --destructive: #ba1a1a;
-  --destructive-foreground: #ffffff;
-  --border: #bec9c7;
-  --input: #6f7978;
-  --ring: #006a66;
-
-  /* Chart palette (M3 tonal family) */
-  --chart-1: #006a66;
-  --chart-2: #4a6361;
-  --chart-3: #b98bd6;
-  --chart-4: #e8a53a;
-  --chart-5: #c34a5e;
-
-  /* Application shell surfaces */
-  --sidebar: #f4f7f6;
-  --sidebar-foreground: #191c1c;
-  --sidebar-primary: #006a66;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #cce8e5;
-  --sidebar-accent-foreground: #05201e;
-  --sidebar-border: #bec9c7;
-  --sidebar-ring: #006a66;
-
-  /* M3 surface container tonal levels */
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f4f7f6;
-  --surface-container: #eef1f0;
-  --surface-container-high: #e8ebeb;
-  --surface-container-highest: #e3e6e5;
-
-  /* Key-entry accent tokens (graphic container roles) */
-  --mod-source: #356c99;
-  --mod-playback: #6658b8;
-  --mod-system: #2f7d6c;
-  --mod-profile: #8f6a1f;
-  --mod-about: #a84a5e;
 }
 
-.dark {
-  --background: #0e1514;
-  --foreground: #dee4e2;
-  --card: #151b1a;
-  --card-foreground: #dee4e2;
-  --popover: #242a29;
-  --popover-foreground: #dee4e2;
-  --primary: #7fd9d3;
-  --primary-foreground: #003735;
-  --secondary: #324b49;
-  --secondary-foreground: #cce8e5;
-  --muted: #2e3534;
-  --muted-foreground: #bec9c7;
-  --accent: #324b49;
-  --accent-foreground: #cce8e5;
-  --destructive: #ffb4ab;
-  --destructive-foreground: #690005;
-  --border: #3f4948;
-  --input: #889392;
-  --ring: #7fd9d3;
-
-  /* Chart palette (M3 tonal family) */
-  --chart-1: #7fd9d3;
-  --chart-2: #b0ccc9;
-  --chart-3: #c9a3e8;
-  --chart-4: #e3bf6d;
-  --chart-5: #ed9cae;
-
-  /* Application shell surfaces */
-  --sidebar: #151b1a;
-  --sidebar-foreground: #dee4e2;
-  --sidebar-primary: #7fd9d3;
-  --sidebar-primary-foreground: #003735;
-  --sidebar-accent: #324b49;
-  --sidebar-accent-foreground: #cce8e5;
-  --sidebar-border: #3f4948;
-  --sidebar-ring: #7fd9d3;
-
-  /* M3 surface container tonal levels */
-  --surface-container-lowest: #090f0e;
-  --surface-container-low: #151b1a;
-  --surface-container: #191f1f;
-  --surface-container-high: #242a29;
-  --surface-container-highest: #2e3534;
-
-  /* Key-entry accent tokens (graphic container roles) */
-  --mod-source: #97c2ec;
-  --mod-playback: #c4b8f2;
-  --mod-system: #8dd2be;
-  --mod-profile: #e3c06a;
-  --mod-about: #ebb0bd;
-}
+/* The Material 3 tonal palette (light and dark) is generated at runtime from
+   a resolved color seed by src/shared/components/theme/materialScheme.ts
+   (applied in src/app/main.tsx before first render). The per-token hex values
+   are NOT defined statically here: they are written into the `:root` and
+   `.dark` scopes by that module. The fallback seed is #39C5BB. */
 
 /*shadcn ui inline variables*/
 @theme inline {
