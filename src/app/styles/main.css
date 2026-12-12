@@ -6,11 +6,104 @@
   --radius: 0.625rem;
 }
 
-/* The Material 3 tonal palette (light and dark) is generated at runtime from
-   a resolved color seed by src/shared/components/theme/materialScheme.ts
-   (applied in src/app/main.tsx before first render). The per-token hex values
-   are NOT defined statically here: they are written into the `:root` and
-   `.dark` scopes by that module. The fallback seed is #39C5BB. */
+/* Tokyo Night palette (static, token-driven).
+   The Material 3 tonal palette is defined here as CSS custom properties in the
+   light (:root) and dark (.dark) scopes. The @theme inline block below maps
+   each --color-* token to these properties, so every Tailwind token usage in
+   components keeps resolving from this single source of truth.
+   Dark mode = Tokyo Night classic; light mode = Tokyo Night Day. */
+
+/* Tokyo Night Day (light) */
+:root {
+  --background: #e1e2e7;
+  --foreground: #1a1b26;
+  --card: #e9e9ec;
+  --card-foreground: #1a1b26;
+  --popover: #e9e9ec;
+  --popover-foreground: #1a1b26;
+  --primary: #2e7de9;
+  --primary-foreground: #ffffff;
+  --secondary: #d5d6db;
+  --secondary-foreground: #1a1b26;
+  --muted: #d5d6db;
+  --muted-foreground: #565f89;
+  --accent: #d5d6db;
+  --accent-foreground: #1a1b26;
+  --destructive: #f52a65;
+  --destructive-foreground: #ffffff;
+  --border: #c4c6ce;
+  --input: #c4c6ce;
+  --ring: #2e7de9;
+  --chart-1: #2e7de9;
+  --chart-2: #587539;
+  --chart-3: #9854f1;
+  --chart-4: #b15c00;
+  --chart-5: #f52a65;
+  --sidebar: #e9e9ec;
+  --sidebar-foreground: #1a1b26;
+  --sidebar-primary: #2e7de9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #d5d6db;
+  --sidebar-accent-foreground: #1a1b26;
+  --sidebar-border: #c4c6ce;
+  --sidebar-ring: #2e7de9;
+  --surface-container-lowest: #e9e9ec;
+  --surface-container-low: #e1e2e7;
+  --surface-container: #d5d6db;
+  --surface-container-high: #c9cbd3;
+  --surface-container-highest: #c4c6ce;
+  --mod-source: #2e7de9;
+  --mod-playback: #587539;
+  --mod-system: #0f9caf;
+  --mod-profile: #9854f1;
+  --mod-about: #b15c00;
+}
+
+/* Tokyo Night classic (dark) */
+.dark {
+  --background: #1a1b26;
+  --foreground: #c0caf5;
+  --card: #1f2335;
+  --card-foreground: #c0caf5;
+  --popover: #24283b;
+  --popover-foreground: #c0caf5;
+  --primary: #7aa2f7;
+  --primary-foreground: #16161e;
+  --secondary: #414868;
+  --secondary-foreground: #c0caf5;
+  --muted: #24283b;
+  --muted-foreground: #787c99;
+  --accent: #292e42;
+  --accent-foreground: #c0caf5;
+  --destructive: #f7768e;
+  --destructive-foreground: #1a1b26;
+  --border: #414868;
+  --input: #3b4261;
+  --ring: #7aa2f7;
+  --chart-1: #7aa2f7;
+  --chart-2: #9ece6a;
+  --chart-3: #bb9af7;
+  --chart-4: #ff9e64;
+  --chart-5: #f7768e;
+  --sidebar: #16161e;
+  --sidebar-foreground: #c0caf5;
+  --sidebar-primary: #7aa2f7;
+  --sidebar-primary-foreground: #16161e;
+  --sidebar-accent: #292e42;
+  --sidebar-accent-foreground: #c0caf5;
+  --sidebar-border: #3b4261;
+  --sidebar-ring: #7aa2f7;
+  --surface-container-lowest: #16161e;
+  --surface-container-low: #1f2335;
+  --surface-container: #24283b;
+  --surface-container-high: #292e42;
+  --surface-container-highest: #2e3450;
+  --mod-source: #7aa2f7;
+  --mod-playback: #9ece6a;
+  --mod-system: #7dcfff;
+  --mod-profile: #bb9af7;
+  --mod-about: #ff9e64;
+}
 
 /*shadcn ui inline variables*/
 @theme inline {
