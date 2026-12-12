@@ -104,7 +104,7 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
   const reduceMotion = useReducedMotion()
 
   const rotate = useMotionValue(0)
-  const morph = useMotionValue(0)
+  const progress = useMotionValue(0)
   const [d, setD] = React.useState(FIRST_PATH)
 
   // Hold the first frame under prefers-reduced-motion: no morph, no rotation.
@@ -122,38 +122,44 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
     return () => controls.stop()
   }, [rotate, reduceMotionValue])
 
-  // Morph: advance through the seven shapes, each segment spring-driven.
+  // Morph: a single continuous spring drives one `progress` motion value from
+  // 0 through all seven shapes (0 -> SHAPE_POINTS.length) and loops. Because
+  // there is only one spring for the whole cycle, the value and its velocity
+  // stay continuous across every shape boundary — the previous design ran a
+  // separate spring per segment and reset the value to 0 at each boundary, so
+  // the morph decelerated to a near-stop and then re-launched at every shape,
+  // which read as an abrupt "snap". The listener maps the continuous progress
+  // onto the current shape pair with floor/modulo, so the path interpolates
+  // without any per-boundary kick.
   React.useEffect(() => {
     if (reduceMotionValue) return
     let cancelled = false
-    let index = 0
 
-    // A single persistent listener that interpolates the current segment.
-    const unsubscribe = morph.on('change', (t: number) => {
-      setD(morphPath(SHAPE_POINTS[index], SHAPE_POINTS[(index + 1) % SHAPE_POINTS.length], t))
+    // A single persistent listener that interpolates the current segment from
+    // the continuous progress value.
+    const unsubscribe = progress.on('change', (p: number) => {
+      if (cancelled) return
+      // Clamp the segment index and the segment parameter so any brief spring
+      // overshoot past the target stays on the last shape instead of jumping.
+      const seg = Math.min(Math.floor(p), SHAPE_POINTS.length - 1)
+      const t = Math.min(Math.max(p - seg, 0), 1)
+      setD(morphPath(SHAPE_POINTS[seg], SHAPE_POINTS[(seg + 1) % SHAPE_POINTS.length], t))
     })
 
-    const run = (): void => {
-      if (cancelled) return
-      const controls = animate(morph, 1, {
-        type: 'spring',
-        stiffness: SPRING_STIFFNESS,
-        damping: SPRING_DAMPING,
-        restDelta: 0.0005,
-        onComplete: () => {
-          index = (index + 1) % SHAPE_POINTS.length
-          morph.set(0)
-          run()
-        },
-      })
-      void controls
-    }
-    run()
+    // One spring for the entire morph cycle; it loops while mounted.
+    const controls = animate(progress, SHAPE_POINTS.length, {
+      type: 'spring',
+      stiffness: SPRING_STIFFNESS,
+      damping: SPRING_DAMPING,
+      restDelta: 0.0005,
+      repeat: Infinity,
+    })
     return () => {
       cancelled = true
       unsubscribe?.()
+      controls.stop()
     }
-  }, [morph, reduceMotionValue])
+  }, [progress, reduceMotionValue])
 
   return (
     <motion.svg
