@@ -26,6 +26,8 @@ interface SearchActions {
   removeSearchHistoryItem: (id: string) => void
   // 清空搜索历史
   clearSearchHistory: () => void
+  // 替换搜索历史 (用于配置导入)
+  replaceSearchHistory: (items: SearchHistory) => void
 }
 
 type SearchStore = SearchState & SearchActions
@@ -103,6 +105,13 @@ export const useSearchStore = create<SearchStore>()(
         clearSearchHistory: () => {
           set(state => {
             state.searchHistory = []
+          })
+        },
+
+        // 替换搜索历史 (用于配置导入)
+        replaceSearchHistory: (items: SearchHistory) => {
+          set(state => {
+            state.searchHistory = items
           })
         },
       })),

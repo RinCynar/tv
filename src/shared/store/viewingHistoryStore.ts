@@ -19,6 +19,8 @@ interface ViewingHistoryActions {
   removeViewingHistoryItem: (item: ViewingHistoryItem) => void
   // 清空观看历史
   clearViewingHistory: () => void
+  // 替换观看历史 (用于配置导入)
+  replaceViewingHistory: (items: ViewingHistoryItem[]) => void
 }
 
 type ViewingHistoryStore = ViewingHistoryState & ViewingHistoryActions
@@ -88,6 +90,13 @@ export const useViewingHistoryStore = create<ViewingHistoryStore>()(
         clearViewingHistory: () => {
           set(state => {
             state.viewingHistory = []
+          })
+        },
+
+        // 替换观看历史 (用于配置导入)
+        replaceViewingHistory: (items: ViewingHistoryItem[]) => {
+          set(state => {
+            state.viewingHistory = items
           })
         },
       })),

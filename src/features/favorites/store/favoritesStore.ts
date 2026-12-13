@@ -39,6 +39,9 @@ interface FavoritesActions {
   /** 清空所有收藏 */
   clearFavorites: () => void
 
+  /** 替换全部收藏 (用于配置导入，替换后重新应用筛选) */
+  replaceFavorites: (items: FavoriteList) => void
+
   // === 状态管理 ===
 
   /** 更新观看状态 */
@@ -332,6 +335,14 @@ export const useFavoritesStore = create<FavoritesStore>()(
         clearFavorites: () => {
           set(state => {
             state.favorites = []
+          })
+          get()._applyFilters()
+        },
+
+        /** 替换全部收藏 (用于配置导入，替换后重新应用筛选以刷新列表) */
+        replaceFavorites: (items: FavoriteList) => {
+          set(state => {
+            state.favorites = items
           })
           get()._applyFilters()
         },

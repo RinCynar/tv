@@ -1,6 +1,11 @@
 import { useSettingStore } from '@/shared/store/settingStore'
 import { useApiStore } from '@/shared/store/apiStore'
 import { useSubscriptionStore, isSubscriptionSource } from '@/shared/store/subscriptionStore'
+import { useFavoritesStore } from '@/features/favorites/store/favoritesStore'
+import { useViewingHistoryStore } from '@/shared/store/viewingHistoryStore'
+import { useSearchStore } from '@/shared/store/searchStore'
+import type { FavoriteList } from '@/features/favorites/types/favorites'
+import type { ViewingHistoryItem, SearchHistory } from '@/shared/types'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
 import { z } from 'zod'
@@ -85,6 +90,15 @@ const personalConfigSchema = z.object({
   subscriptions: z.array(subscriptionSchema).optional(),
   // 新版配置中 adFilteringEnabled 独立于 settings
   adFilteringEnabled: z.boolean().optional(),
+  // 收藏数据 (用于完整备份与恢复)
+  favorites: z.array(z.record(z.string(), z.unknown())).optional(),
+  // 观看历史 (用于完整备份与恢复)
+  viewingHistory: z.array(z.record(z.string(), z.unknown())).optional(),
+  // 搜索历史 (用于完整备份与恢复)
+  searchHistory: z.array(z.record(z.string(), z.unknown())).optional(),
+  // 导出文件格式版本与导出时间 (旧文件缺少时向后兼容)
+  version: z.number().optional(),
+  exportedAt: z.string().optional(),
   meta: z
     .object({
       version: z.string(),
@@ -97,6 +111,9 @@ function buildExportPayload() {
   const settingState = useSettingStore.getState()
   const apiState = useApiStore.getState()
   const subscriptionState = useSubscriptionStore.getState()
+  const favoritesState = useFavoritesStore.getState()
+  const viewingHistoryState = useViewingHistoryStore.getState()
+  const searchState = useSearchStore.getState()
 
   return {
     settings: {
@@ -109,6 +126,11 @@ function buildExportPayload() {
     videoSources: apiState.videoAPIs.filter(s => !isSubscriptionSource(s.id)),
     subscriptions: subscriptionState.subscriptions,
     adFilteringEnabled: apiState.adFilteringEnabled,
+    favorites: favoritesState.favorites,
+    viewingHistory: viewingHistoryState.viewingHistory,
+    searchHistory: searchState.searchHistory,
+    version: 1,
+    exportedAt: new Date().toISOString(),
     meta: {
       version: '3.0',
       exportDate: new Date().toISOString(),
@@ -185,6 +207,27 @@ export const usePersonalConfig = () => {
     // 恢复订阅。显式空数组也会清空现有订阅。
     if (config.subscriptions) {
       await useSubscriptionStore.getState().replaceSubscriptions(config.subscriptions)
+    }
+
+    // 恢复收藏 (replaceFavorites 内部重新应用筛选，刷新收藏列表)
+    if (config.favorites) {
+      useFavoritesStore
+        .getState()
+        .replaceFavorites(config.favorites as unknown as FavoriteList)
+    }
+
+    // 恢复观看历史
+    if (config.viewingHistory) {
+      useViewingHistoryStore
+        .getState()
+        .replaceViewingHistory(config.viewingHistory as unknown as ViewingHistoryItem[])
+    }
+
+    // 恢复搜索历史
+    if (config.searchHistory) {
+      useSearchStore
+        .getState()
+        .replaceSearchHistory(config.searchHistory as unknown as SearchHistory)
     }
 
     toast.success('配置导入成功')
