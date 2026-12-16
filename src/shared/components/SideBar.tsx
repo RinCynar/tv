@@ -182,13 +182,13 @@ export default function SideBar({
                     <NavLink
                       to={item.url}
                       onClick={handleNavLinkClick}
-                      className="group data-[mactive=true]:text-sidebar-primary-foreground relative h-10 overflow-visible"
+                      className="group data-[mactive=true]:text-sidebar-accent-foreground relative h-10 overflow-visible"
                       data-mactive={location.pathname === item.url}
                     >
                       {location.pathname === item.url && (
                         <motion.div
                           layoutId="sidebar-selected-item"
-                          className="bg-sidebar-primary absolute top-0 left-0 h-full w-full rounded-md"
+                          className="bg-sidebar-accent absolute top-0 left-0 h-full w-full rounded-md"
                           transition={{
                             type: 'spring',
                             stiffness: 300,
@@ -196,7 +196,15 @@ export default function SideBar({
                           }}
                         />
                       )}
-                      <item.icon className="z-1" />
+                      {/* M3 导航抽屉选中态：图标置于小型药丸指示器内（次级色调容器）。
+                          药丸本身不参与 layoutId 形变，避免非方形图标在滑动时被拉伸变形。 */}
+                      {location.pathname === item.url ? (
+                        <span className="bg-sidebar-accent/70 z-1 flex size-7 shrink-0 items-center justify-center rounded-full">
+                          <item.icon className="size-4" />
+                        </span>
+                      ) : (
+                        <item.icon className="z-1" />
+                      )}
                       <span className="z-1">{item.title}</span>
                     </NavLink>
                   </SidebarMenuButton>
