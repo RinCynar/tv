@@ -144,16 +144,39 @@ function M3LoadingIndicator({ size = "md", className, label }: M3LoadingIndicato
   // Hold the first frame under prefers-reduced-motion: no morph, no rotation.
   const reduceMotionValue = reduceMotion ?? false
 
-  // Rotation: uniform linear, one full turn per ROTATION_MS, looping while mounted.
+  // Rotation: uniform linear, one full turn per ROTATION_MS, looping while
+  // mounted. The angle is accumulated by chaining linear tweens that keep
+  // increasing past 360 (each segment animates to the next multiple of 360 and,
+  // on completion, starts the next from the current value) instead of looping a
+  // single 0→360 tween with `repeat: Infinity`. A repeated tween RESETS the
+  // value back to 0 at each repeat boundary and re-animates 0→360, which spans a
+  // backward interpolation from 360→0 — the visible counter-clockwise reverse
+  // spin. Chaining never resets, so the rendered angle increases monotonically
+  // clockwise at a constant rate with no backward interpolation at the wrap.
   React.useEffect(() => {
     if (reduceMotionValue) return
-    const controls = animate(rotate, 360, {
-      type: 'tween',
-      ease: 'linear',
-      duration: ROTATION_MS / 1000,
-      repeat: Infinity,
-    })
-    return () => controls.stop()
+    let cancelled = false
+    let controls: ReturnType<typeof animate> | null = null
+
+    const runSegment = (target: number) => {
+      if (cancelled) return
+      controls = animate(rotate, target, {
+        type: 'tween',
+        ease: 'linear',
+        duration: ROTATION_MS / 1000,
+        onComplete: () => {
+          if (cancelled) return
+          runSegment(target + 360)
+        },
+      })
+    }
+
+    runSegment(360)
+
+    return () => {
+      cancelled = true
+      controls?.stop()
+    }
   }, [rotate, reduceMotionValue])
 
   // Scale pulse: a subtle M3 Expressive "alive" breathe on a Compose-style
