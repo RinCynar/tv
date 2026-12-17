@@ -57,7 +57,7 @@ const formatDate = (dateStr: string) => {
 // 版本更新历史
 const VERSION_UPDATES: VersionUpdate[] = [
   {
-    version: '2.0.5',
+    version: '2.0.5R1',
     title: '部署配置与初始化体验修复',
     date: formatDate('2026-08-14'),
     features: [
