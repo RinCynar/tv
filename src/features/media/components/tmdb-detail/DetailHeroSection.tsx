@@ -226,7 +226,7 @@ export function DetailHeroSection({
                 className="group relative rounded-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
                 onClick={onContinueWatching}
               >
-                <span className="inline-flex items-center gap-1.5 transition-opacity duration-200 group-hover:opacity-0">
+                <span className={`inline-flex items-center gap-1.5 transition-opacity duration-200 ${continueWatchingProgressLabel ? 'sm:group-hover:opacity-0' : ''}`}>
                   <Play className="size-4 fill-current" />
                   继续观看
                   {continueWatchingLabel ? (
@@ -242,6 +242,7 @@ export function DetailHeroSection({
             ) : null}
             <Button
               className="rounded-full bg-secondary font-semibold text-secondary-foreground hover:bg-secondary/90"
+              data-tv-play=""
               onClick={onPlayNow}
             >
               <Play className="size-4" />

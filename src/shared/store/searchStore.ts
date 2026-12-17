@@ -1,9 +1,11 @@
+import { accountKey, blockedContent } from '@/shared/lib/household'
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
 import { immer } from 'zustand/middleware/immer'
 import type { SearchHistory, SearchHistoryItem } from '@/shared/types'
 import { v4 as uuidv4 } from 'uuid'
 
+import { recordTombstones, searchTombstoneId } from '@/shared/sync/tombstoneStore'
 import { useSettingStore } from './settingStore'
 
 const normalizeSearchContent = (content: string) => content.trim().replace(/\s+/g, ' ')
@@ -35,7 +37,7 @@ type SearchStore = SearchState & SearchActions
 export const useSearchStore = create<SearchStore>()(
   devtools(
     persist(
-      immer(set => ({
+      immer((set, get) => ({
         // 初始状态
         query: '',
         searchHistory: [],
@@ -55,7 +57,7 @@ export const useSearchStore = create<SearchStore>()(
 
         addSearchHistoryItem: (content: string) => {
           const normalizedContent = normalizeSearchContent(content)
-          if (!normalizedContent) return
+          if (!normalizedContent || blockedContent(normalizedContent)) return
 
           // 检查是否开启了搜索历史记录
           if (!useSettingStore.getState().search.isSearchHistoryEnabled) {
@@ -95,6 +97,10 @@ export const useSearchStore = create<SearchStore>()(
         },
 
         removeSearchHistoryItem: (id: string) => {
+          const target = get().searchHistory.find((item: SearchHistoryItem) => item.id === id)
+          if (target) {
+            recordTombstones([{ id: searchTombstoneId(target.content), deletedAt: Date.now() }])
+          }
           set(state => {
             state.searchHistory = state.searchHistory.filter(
               (item: SearchHistoryItem) => item.id !== id,
@@ -103,6 +109,10 @@ export const useSearchStore = create<SearchStore>()(
         },
 
         clearSearchHistory: () => {
+          const now = Date.now()
+          recordTombstones(
+            get().searchHistory.map((item: SearchHistoryItem) => ({ id: searchTombstoneId(item.content), deletedAt: now })),
+          )
           set(state => {
             state.searchHistory = []
           })
@@ -116,7 +126,7 @@ export const useSearchStore = create<SearchStore>()(
         },
       })),
       {
-        name: 'ouonnki-tv-search-store', // 持久化存储的键名
+        name: accountKey('ouonnki-tv-search-store'), // 持久化存储的键名
         partialize: state => ({
           // 持久化搜索历史
           searchHistory: state.searchHistory,

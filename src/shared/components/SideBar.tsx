@@ -15,9 +15,10 @@ import {
 } from '@/shared/components/ui/sidebar'
 import { NavLink } from 'react-router'
 import { motion, animate, useReducedMotion } from 'framer-motion'
-import { Home, Search, Star, History, Settings } from 'lucide-react'
+import { Home, Search, Clapperboard, Star, History, Settings, Tv } from 'lucide-react'
+import { useLiveSettings } from '@/features/live/liveSettings'
 import { OkiLogo } from '@/shared/components/icons'
-import { useVersionStore } from '../store'
+import { DISPLAY_VERSION } from '@/shared/store/updateStore'
 import { cn } from '@/shared/lib'
 
 interface SideBarProps {
@@ -34,6 +35,7 @@ export default function SideBar({
   enableScrollAnimation = false,
 }: SideBarProps) {
   const location = useLocation()
+  const live = useLiveSettings(state => state.enabled)
   const { isMobile, setOpenMobile } = useSidebar()
 
   const handleNavLinkClick = () => {
@@ -57,6 +59,12 @@ export default function SideBar({
         icon: Search,
       },
       {
+        title: '源浏览器',
+        url: '/browse',
+        icon: Clapperboard,
+      },
+      ...(live ? [{ title: '直播', url: '/live', icon: Tv }] : []),
+      {
         title: '收藏夹',
         url: '/favorites',
         icon: Star,
@@ -75,8 +83,7 @@ export default function SideBar({
       },
     ],
   }
-  // 获取版本信息
-  const { currentVersion } = useVersionStore()
+  // 版本信息：显示标签由 updateStore 提供（上游版本号 + 本分支 R 后缀）。
   const wrapRef = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
   const prevTopRef = useRef<number | null>(null)
@@ -223,7 +230,7 @@ export default function SideBar({
                   <item.icon />
                   <span className="flex w-full items-center justify-between">
                     <span>{item.title}</span>
-                    <span className="text-muted-foreground text-xs">v{currentVersion}</span>
+                    <span className="text-muted-foreground text-xs">v{DISPLAY_VERSION}</span>
                   </span>
                 </NavLink>
               </SidebarMenuButton>

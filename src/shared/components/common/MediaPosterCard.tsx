@@ -7,6 +7,8 @@ import type { SourceColorScheme } from '@/shared/lib/source-colors'
 interface MediaPosterCardProps {
   /** 链接地址 */
   to: string
+  /** 仅在当前导航中传递的播放信息，不改变原始链接。 */
+  state?: unknown
   /** 海报图片 URL */
   posterUrl?: string | null
   /** 标题 */
@@ -31,6 +33,7 @@ interface MediaPosterCardProps {
  */
 export function MediaPosterCard({
   to,
+  state,
   posterUrl,
   title,
   aspectRatio = 2 / 3,
@@ -48,7 +51,7 @@ export function MediaPosterCard({
       }
     : undefined
   return (
-    <NavLink to={to}>
+    <NavLink to={to} state={state} data-tv-card="">
       <div className="group cursor-pointer">
         {/* 海报卡片 */}
         <div className="relative overflow-hidden rounded-lg">

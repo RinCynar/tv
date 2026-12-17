@@ -3,6 +3,9 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { createPortal } from 'react-dom'
 import Artplayer from 'artplayer'
 import type Hls from 'hls.js'
+
+// 速度菜单上限默认为 2x，按要求扩展到 5x（0.5 步进）
+Artplayer.PLAYBACK_RATE = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
 import type { HlsConfig } from 'hls.js'
 import { ChevronDown, X } from 'lucide-react'
 import { type DetailResult } from '@ouonnki/cms-core'
@@ -24,6 +27,14 @@ import { useTmdbEnabled } from '@/shared/hooks/useTmdbMode'
 import { cn } from '@/shared/lib/utils'
 import { buildCmsPlayPath, buildTmdbDetailPath, buildTmdbPlayPath } from '@/shared/lib/routes'
 import { isTmdbHistoryItem } from '@/shared/lib/viewingHistory'
+import { isLegacySourceCode, resolvePlaybackSource } from '@/shared/lib/subscriptionSources'
+import { detailSeason, episodeNames, resolveHistoryEpisode, sameEpisodeLabel } from '../lib/episodeSwitch'
+import { getCmsPlaybackOptions } from '../lib/cmsCandidates'
+import { useSourceSwitch } from '../hooks/useSourceSwitch'
+import { SourceEpisodeDialog } from './SourceEpisodeDialog'
+import { EpisodeProbe } from './EpisodeProbe'
+import { EpisodeSkip } from './EpisodeSkip'
+import { usePlaybackRecovery, type PlaybackTarget } from '../hooks/usePlaybackRecovery'
 import { getBackdropUrl } from '@/shared/lib/tmdb'
 import { useFavoritesStore } from '@/features/favorites/store/favoritesStore'
 import type { TmdbMediaItem, TmdbMediaType } from '@/shared/types/tmdb'
@@ -172,10 +183,11 @@ export default function UnifiedPlayer() {
 
   const viewingHistoryRef = useRef(viewingHistory)
   const playbackRef = useRef(playback)
-  const detailRef = useRef<DetailResult | null>(null)
   const pendingSeekRef = useRef<number | null>(null)
+  const pendingPlayRef = useRef(false)
+  const [retryVersion, setRetryVersion] = useState(0)
   const detailRequestSeqRef = useRef(0)
-  const loadedDetailKeyRef = useRef('')
+  const preparedSwitch = useRef<{ key: string; result: DetailResult; position: number; play: boolean } | null>(null)
   const tmdbSelectionLockRef = useRef<TmdbSelectionLock | null>(null)
 
   useEffect(() => {
@@ -218,10 +230,9 @@ export default function UnifiedPlayer() {
   const toggleCmsFavorite = useFavoritesStore(state => state.toggleCmsFavorite)
   const toggleTmdbFavorite = useFavoritesStore(state => state.toggleTmdbFavorite)
 
-  const [detail, setDetail] = useState<DetailResult | null>(null)
+  const [loadedDetail, setLoadedDetail] = useState<{ key: string; result: DetailResult } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [isDetailRefreshing, setIsDetailRefreshing] = useState(false)
   const [transientNotices, setTransientNotices] = useState<PlayerTransientNotice[]>([])
   const [dismissedBetterNoticeKeys, setDismissedBetterNoticeKeys] = useState<string[]>([])
   const [betterNoticeProgress, setBetterNoticeProgress] = useState(100)
@@ -229,16 +240,13 @@ export default function UnifiedPlayer() {
   const [gestureVolumeLevel, setGestureVolumeLevel] = useState<number | null>(null)
   const [gestureSeekPreviewTime, setGestureSeekPreviewTime] = useState<number | null>(null)
   const [activeArt, setActiveArt] = useState<Artplayer | null>(null)
-  const selectedEpisode = parseEpisodeIndex(episodeIndexParam)
+  const requestedEpisode = parseEpisodeIndex(episodeIndexParam)
+  const historyEpisodeName = searchParams.get('episodeName')
   const noticeTimersRef = useRef<Map<string, number>>(new Map())
   const noticeAnimationFramesRef = useRef<Map<string, number>>(new Map())
   const betterNoticeTimerRef = useRef<number | null>(null)
   const betterNoticeAnimationFrameRef = useRef<number | null>(null)
   const gestureVolumeTimerRef = useRef<number | null>(null)
-
-  useEffect(() => {
-    detailRef.current = detail
-  }, [detail])
 
   const showPlayerNotice = useCallback((message: string, duration = 2200) => {
     const noticeId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -344,10 +352,29 @@ export default function UnifiedPlayer() {
       : false,
   )
 
-  const sourceConfig = useMemo(
-    () => videoAPIs.find(api => api.id === resolvedSourceCode),
-    [resolvedSourceCode, videoAPIs],
+  const favoriteSourceName = useFavoritesStore(state =>
+    isLegacySourceCode(resolvedSourceCode)
+      ? state.getCmsFavorite(resolvedVodId, resolvedSourceCode)?.media.sourceName
+      : undefined,
   )
+  const sourceConfig = useMemo(() => {
+    const historyName = isLegacySourceCode(resolvedSourceCode)
+      ? viewingHistory.find(item => item.sourceCode === resolvedSourceCode && item.vodId === resolvedVodId)?.sourceName
+      : undefined
+    if (favoriteSourceName && historyName && favoriteSourceName !== historyName) return undefined
+    return resolvePlaybackSource(videoAPIs, resolvedSourceCode, favoriteSourceName || historyName)
+  }, [favoriteSourceName, resolvedSourceCode, resolvedVodId, videoAPIs, viewingHistory])
+  const detailKey = buildDetailRequestKey(resolvedSourceCode, resolvedVodId)
+  // 路由更新早于详情加载时，不允许用旧分集列表启动新源或触发越界回退。
+  const detail = sourceConfig && loadedDetail?.key === detailKey ? loadedDetail.result : null
+  const cmsOptions = useMemo(
+    () => isCmsRoute
+      ? getCmsPlaybackOptions(location.state, videoAPIs, { sourceCode: resolvedSourceCode, vodId: resolvedVodId })
+      : [],
+    [isCmsRoute, location.state, resolvedSourceCode, resolvedVodId, videoAPIs],
+  )
+  const hasCmsChoices = cmsOptions.length > 1
+  const playbackState = hasCmsChoices ? location.state : null
 
   useEffect(() => {
     if (!isTmdbRoute) {
@@ -383,7 +410,7 @@ export default function UnifiedPlayer() {
       },
     ) => {
       if (isCmsRoute) {
-        return buildCmsPlayPath(routeSourceCode, routeVodId, episodeIndex)
+        return buildCmsPlayPath(options?.sourceCode || routeSourceCode, options?.vodId || routeVodId, episodeIndex)
       }
 
       if (isTmdbRoute && tmdbMediaType) {
@@ -463,9 +490,8 @@ export default function UnifiedPlayer() {
     const fetchVideoDetail = async () => {
       if (routeError) {
         if (!canCommit()) return
-        setDetail(null)
+        setLoadedDetail(null)
         setLoading(false)
-        setIsDetailRefreshing(false)
         setError(routeError)
         return
       }
@@ -479,11 +505,7 @@ export default function UnifiedPlayer() {
 
       if (shouldWaitForTmdbSelection) {
         if (!canCommit()) return
-        if (detailRef.current) {
-          setIsDetailRefreshing(true)
-        } else {
-          setLoading(true)
-        }
+        setLoading(true)
         setError(null)
         return
       }
@@ -491,32 +513,23 @@ export default function UnifiedPlayer() {
       if (!resolvedSourceCode || !resolvedVodId) {
         if (isTmdbRoute && tmdbPlayback.playlist.searched) {
           if (!canCommit()) return
-          setDetail(null)
+          setLoadedDetail(null)
           setLoading(false)
-          setIsDetailRefreshing(false)
           setError('没有匹配到可播放资源，请返回详情页重新匹配')
           return
         }
 
         if (!canCommit()) return
-        setDetail(null)
+        setLoadedDetail(null)
         setLoading(false)
-        setIsDetailRefreshing(false)
         setError('缺少必要的播放参数')
         return
       }
 
-      const detailRequestKey = buildDetailRequestKey(resolvedSourceCode, resolvedVodId)
-      const hasLoadedCurrentDetail = Boolean(
-        detailRef.current && loadedDetailKeyRef.current === detailRequestKey,
-      )
-      if (hasLoadedCurrentDetail) {
-        return
-      }
+      if (detail) return
 
       if (!canCommit()) return
-      if (detailRef.current) setIsDetailRefreshing(true)
-      else setLoading(true)
+      setLoading(true)
       setError(null)
 
       try {
@@ -524,11 +537,15 @@ export default function UnifiedPlayer() {
           throw new Error('未找到对应视频源配置，请检查源设置')
         }
 
-        const response = await cmsClient.getDetail(resolvedVodId, sourceConfig)
+        const prepared = preparedSwitch.current
+        preparedSwitch.current = null
+        const cached = prepared?.key === detailKey ? prepared : null
+        const response = cached?.result ?? (await cmsClient.getDetail(resolvedVodId, sourceConfig))
         if (!canCommit()) return
         if (response.success && response.episodes && response.episodes.length > 0) {
-          loadedDetailKeyRef.current = detailRequestKey
-          setDetail(response)
+          pendingSeekRef.current = cached?.position ?? null
+          pendingPlayRef.current = cached?.play ?? false
+          setLoadedDetail({ key: detailKey, result: response })
           setError(null)
           return
         }
@@ -537,12 +554,11 @@ export default function UnifiedPlayer() {
       } catch (fetchError) {
         if (!canCommit()) return
         console.error('获取视频详情失败:', fetchError)
-        setDetail(null)
+        setLoadedDetail(null)
         setError(fetchError instanceof Error ? fetchError.message : '获取视频详情失败')
       } finally {
         if (canCommit()) {
           setLoading(false)
-          setIsDetailRefreshing(false)
         }
       }
     }
@@ -554,6 +570,8 @@ export default function UnifiedPlayer() {
     }
   }, [
     cmsClient,
+    detail,
+    detailKey,
     hasExplicitTmdbSelection,
     isTmdbRoute,
     routeError,
@@ -565,23 +583,16 @@ export default function UnifiedPlayer() {
     tmdbPlayback.tmdbLoading,
   ])
 
-  const episodes = useMemo(() => {
-    if (!detail) return []
-
-    if (detail.videoInfo?.episodes_names && detail.videoInfo.episodes_names.length > 0) {
-      return detail.videoInfo.episodes_names
-    }
-
-    return detail.episodes.map((_, index) => `第 ${index + 1} 集`)
-  }, [detail])
+  const episodes = useMemo(() => detail ? episodeNames(detail) : [], [detail])
+  const selectedEpisode = resolveHistoryEpisode(episodes, requestedEpisode, historyEpisodeName)
 
   useEffect(() => {
     if (!shouldFallbackEpisodeToFirst(episodes.length, selectedEpisode)) return
 
     pendingSeekRef.current = null
     const nextEpisode = 0
-    navigate(buildCurrentPlayPath(nextEpisode), { replace: true })
-  }, [buildCurrentPlayPath, episodes.length, navigate, selectedEpisode])
+    navigate(buildCurrentPlayPath(nextEpisode), { replace: true, state: playbackState })
+  }, [buildCurrentPlayPath, episodes.length, navigate, playbackState, selectedEpisode])
 
   const episodePagination = useEpisodePagination({
     episodes,
@@ -596,12 +607,14 @@ export default function UnifiedPlayer() {
       targetMap: Map<number, { progress: number; timestamp: number }>,
       item: ViewingHistoryItem,
     ) => {
+      const index = resolveHistoryEpisode(episodes, item.episodeIndex, item.episodeName)
+      if (index < 0) return
       const progress =
         item.duration > 0 ? Math.min(100, Math.max(0, (item.playbackPosition / item.duration) * 100)) : 0
-      const previous = targetMap.get(item.episodeIndex)
+      const previous = targetMap.get(index)
 
       if (!previous || item.timestamp > previous.timestamp) {
-        targetMap.set(item.episodeIndex, { progress, timestamp: item.timestamp })
+        targetMap.set(index, { progress, timestamp: item.timestamp })
       }
     }
 
@@ -651,6 +664,7 @@ export default function UnifiedPlayer() {
     return normalized
   }, [
     canUseTmdbHistory,
+    episodes,
     parsedTmdbId,
     playback.isViewingHistoryVisible,
     resolvedSourceCode,
@@ -716,7 +730,7 @@ export default function UnifiedPlayer() {
 
       if (selectedEpisode < episodes.length - 1) {
         const nextIndex = selectedEpisode + 1
-        navigate(buildCurrentPlayPath(nextIndex), { replace: true })
+        navigate(buildCurrentPlayPath(nextIndex), { replace: true, state: playbackState })
         showPlayerNotice(`即将播放下一集: ${episodes[nextIndex]}`)
       }
     }
@@ -769,6 +783,13 @@ export default function UnifiedPlayer() {
                     }
                   : {}
                 const hls = new HlsClass(hlsConfig)
+                hls.on(HlsClass.Events.ERROR, (_, data) => {
+                  if (data.fatal && playerRef.current === art && artWithHls.hls === hls) {
+                    video.dispatchEvent(new CustomEvent('hls-fatal-error', {
+                      detail: { type: data.type, details: data.details },
+                    }))
+                  }
+                })
                 hls.loadSource(url)
                 hls.attachMedia(video)
                 artWithHls.hls = hls
@@ -776,7 +797,8 @@ export default function UnifiedPlayer() {
               } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
                 video.src = url
               } else {
-                art.notice.show = 'Unsupported playback format: m3u8'
+                art.notice.show = '请更新浏览器或 Android System WebView 后再播放'
+                video.dispatchEvent(new CustomEvent('hls-fatal-error', { detail: { type: 'unsupported' } }))
               }
             } catch (loadError) {
               console.error('加载 HLS 播放内核失败:', loadError)
@@ -784,6 +806,7 @@ export default function UnifiedPlayer() {
                 video.src = url
               } else {
                 art.notice.show = '播放内核加载失败，请稍后重试'
+                video.dispatchEvent(new CustomEvent('hls-fatal-error', { detail: { type: 'networkError' } }))
               }
             }
           })()
@@ -840,6 +863,7 @@ export default function UnifiedPlayer() {
     window.addEventListener('orientationchange', handleControlViewportChange)
 
     art.on('ready', () => {
+      if (playerRef.current !== art) return
       syncMobileControlBar()
 
       if (art.video) {
@@ -849,11 +873,15 @@ export default function UnifiedPlayer() {
       }
 
       let existingHistory: ViewingHistoryItem | undefined
+      const matchesEpisode = (item: ViewingHistoryItem) =>
+        historyEpisodeName && item.episodeName
+          ? sameEpisodeLabel(item.episodeName, episodes[selectedEpisode])
+          : item.episodeIndex === selectedEpisode
 
       if (canUseTmdbHistory && tmdbMediaType) {
         existingHistory = viewingHistoryRef.current.find(
           item =>
-            item.episodeIndex === selectedEpisode &&
+            matchesEpisode(item) &&
             matchesTmdbHistory(item, tmdbMediaType, parsedTmdbId, tmdbSeasonNumberForHistory),
         )
 
@@ -863,7 +891,7 @@ export default function UnifiedPlayer() {
               item.recordType === 'cms' &&
               item.sourceCode === resolvedSourceCode &&
               item.vodId === resolvedVodId &&
-              item.episodeIndex === selectedEpisode,
+              matchesEpisode(item),
           )
         }
       } else {
@@ -871,17 +899,24 @@ export default function UnifiedPlayer() {
           item =>
             item.sourceCode === resolvedSourceCode &&
             item.vodId === resolvedVodId &&
-            item.episodeIndex === selectedEpisode,
+            matchesEpisode(item),
         )
       }
 
-      if (pendingSeekRef.current && pendingSeekRef.current > 0) {
-        art.seek = pendingSeekRef.current
+      if (pendingSeekRef.current !== null) {
+        if (pendingSeekRef.current > 0) {
+          art.seek = pendingSeekRef.current
+          showPlayerNotice('已恢复播放进度')
+        }
         pendingSeekRef.current = null
-        showPlayerNotice('已继承上一个源的播放进度')
-      } else if (existingHistory && existingHistory.playbackPosition > 0) {
+      } else if (existingHistory && existingHistory.playbackPosition > 0 &&
+        (!existingHistory.episodeName || sameEpisodeLabel(existingHistory.episodeName, episodes[selectedEpisode]))) {
         art.seek = existingHistory.playbackPosition
         showPlayerNotice('已自动跳转到上次观看位置')
+      }
+      if (pendingPlayRef.current) {
+        pendingPlayRef.current = false
+        void art.play().catch(() => showPlayerNotice('请点击播放继续观看'))
       }
     })
 
@@ -1064,10 +1099,13 @@ export default function UnifiedPlayer() {
     canUseTmdbHistory,
     detail,
     episodes,
+    historyEpisodeName,
     navigate,
+    playbackState,
     parsedTmdbId,
     resolvedSourceCode,
     resolvedVodId,
+    retryVersion,
     selectedEpisode,
     showPlayerNotice,
     tmdbPlayback.tmdbDetail?.backdropPath,
@@ -1076,46 +1114,59 @@ export default function UnifiedPlayer() {
   ])
 
   const handleEpisodeChange = (displayIndex: number) => {
-    pendingSeekRef.current = null
     const actualIndex = episodePagination.toActualIndex(displayIndex)
     if (actualIndex === selectedEpisode) return
-    navigate(buildCurrentPlayPath(actualIndex), { replace: true })
+    recovery.cancel()
+    pendingSeekRef.current = null
+    pendingPlayRef.current = false
+    navigate(buildCurrentPlayPath(actualIndex), { replace: true, state: playbackState })
   }
 
-  const handleSourceChange = useCallback(
-    (sourceCode: string) => {
-      if (!isTmdbRoute || !tmdbMediaType) return
-
-      const nextOption = tmdbPlayback.sourceOptions.find(option => option.sourceCode === sourceCode)
-      if (!nextOption || !nextOption.bestVodId) return
-
-      pendingSeekRef.current = playerRef.current?.currentTime || null
-
-      const nextPath = buildTmdbPlayPath(tmdbMediaType, parsedTmdbId, {
-        sourceCode: nextOption.sourceCode,
-        vodId: nextOption.bestVodId,
-        episodeIndex: selectedEpisode,
-        seasonNumber: tmdbPlayback.selectedSeasonNumber || undefined,
-      })
-
-      navigate(nextPath, { replace: true })
-      showPlayerNotice(`已切换到 ${nextOption.sourceName}`)
+  const changeSource = (target: PlaybackTarget, position: number, play: boolean, manualSeason?: number) => {
+    preparedSwitch.current = {
+      key: buildDetailRequestKey(target.sourceCode, target.vodId),
+      result: target.detail,
+      position,
+      play,
+    }
+    navigate(buildCurrentPlayPath(target.index, {
+      sourceCode: target.sourceCode,
+      vodId: target.vodId,
+      seasonNumber: manualSeason,
+    }), { replace: true, state: playbackState })
+  }
+  const movie = tmdbMediaType === 'movie' || playbackState?.cmsMovie === true
+  const sourceSwitch = useSourceSwitch({
+    routeKey: location.key,
+    current: detail,
+    selected: selectedEpisode,
+    season: tmdbSeasonNumberForHistory,
+    movie,
+    client: cmsClient,
+    sources: videoAPIs,
+    onError: message => toast.error(message),
+    onSwitch: ({ option, detail: target }, index, resume) => {
+      changeSource(
+        { detail: target, sourceCode: option.sourceCode, vodId: option.bestVodId, index },
+        resume ? playerRef.current?.currentTime || 0 : 0,
+        Boolean(playerRef.current?.playing),
+        !resume && tmdbMediaType === 'tv' ? detailSeason(target, index) : undefined,
+      )
+      showPlayerNotice(`已切换到 ${option.sourceName}`)
     },
-    [
-      isTmdbRoute,
-      navigate,
-      parsedTmdbId,
-      selectedEpisode,
-      showPlayerNotice,
-      tmdbMediaType,
-      tmdbPlayback.selectedSeasonNumber,
-      tmdbPlayback.sourceOptions,
-    ],
-  )
+  })
+
+  const handleSourceChange = (sourceCode: string) => {
+    const option = sourceOptions.find(item => item.sourceCode === sourceCode)
+    if (!option?.bestVodId || (sourceCode === resolvedSourceCode && option.bestVodId === resolvedVodId)) return
+    recovery.cancel()
+    void sourceSwitch.check(option)
+  }
 
   const handleSeasonChange = (seasonNumber: number) => {
     if (!isTmdbRoute || tmdbMediaType !== 'tv') return
 
+    recovery.cancel()
     pendingSeekRef.current = null
 
     const seasonSourceOptions = tmdbPlayback.getSourceOptionsForSeason(seasonNumber)
@@ -1219,6 +1270,7 @@ export default function UnifiedPlayer() {
     if (isTmdbRoute) {
       return tmdbPlayback.sourceOptions
     }
+    if (cmsOptions.length) return cmsOptions
 
     const sourceName =
       detail?.videoInfo?.source_name || sourceConfig?.name || routeSourceCode || resolvedSourceCode || '直连源'
@@ -1229,9 +1281,11 @@ export default function UnifiedPlayer() {
         sourceName,
         bestVodId: resolvedVodId,
         bestScore: 0,
+        seasonHints: [],
       },
     ]
   }, [
+    cmsOptions,
     detail?.videoInfo?.source_name,
     isTmdbRoute,
     resolvedSourceCode,
@@ -1240,6 +1294,23 @@ export default function UnifiedPlayer() {
     sourceConfig?.name,
     tmdbPlayback.sourceOptions,
   ])
+
+  const recovery = usePlaybackRecovery({
+    art: activeArt,
+    current: detail ? { detail, sourceCode: resolvedSourceCode, vodId: resolvedVodId, index: selectedEpisode } : null,
+    options: sourceOptions,
+    sources: videoAPIs,
+    client: cmsClient,
+    movie,
+    season: tmdbSeasonNumberForHistory,
+    automatic: playback.isAutoSourceSwitchEnabled === true,
+    retry(position) {
+      pendingSeekRef.current = position
+      pendingPlayRef.current = true
+      setRetryVersion(value => value + 1)
+    },
+    switchTo: (target, position) => changeSource(target, position, true),
+  })
 
   useEffect(() => {
     setDismissedBetterNoticeKeys([])
@@ -1332,7 +1403,7 @@ export default function UnifiedPlayer() {
     }
   }, [betterSourceNoticeKey, clearBetterNoticeRuntime, dismissBetterSourceNotice, shouldShowBetterSourceNotice])
 
-  const handleSwitchToBetterSource = useCallback(() => {
+  const handleSwitchToBetterSource = () => {
     if (!bestSourceOption) return
     if (betterSourceNoticeKey) {
       setDismissedBetterNoticeKeys(prev =>
@@ -1340,7 +1411,7 @@ export default function UnifiedPlayer() {
       )
     }
     handleSourceChange(bestSourceOption.sourceCode)
-  }, [bestSourceOption, betterSourceNoticeKey, handleSourceChange])
+  }
 
   const shouldShowMatchingNotice = Boolean(
     isTmdbRoute && tmdbPlayback.playlist.loading && tmdbPlayback.playlist.searched,
@@ -1395,7 +1466,7 @@ export default function UnifiedPlayer() {
     )
 
   useEffect(() => {
-    if (isCmsRoute && activeRightPanel !== 'episode') {
+    if (isCmsRoute && !hasCmsChoices && activeRightPanel !== 'episode') {
       setActiveRightPanel('episode')
       return
     }
@@ -1403,7 +1474,7 @@ export default function UnifiedPlayer() {
     if (!hasSeasonPanel && activeRightPanel === 'season') {
       setActiveRightPanel('episode')
     }
-  }, [activeRightPanel, hasSeasonPanel, isCmsRoute])
+  }, [activeRightPanel, hasCmsChoices, hasSeasonPanel, isCmsRoute])
 
   const { shouldShowLoading, primaryError } = derivePlayerViewState({
     hasDetail: Boolean(detail),
@@ -1421,6 +1492,7 @@ export default function UnifiedPlayer() {
     const isNoMatch = message.includes('没有匹配到可播放资源')
     const isRouteInvalid = message.includes('无效的播放地址')
     const isSourceConfigIssue = message.includes('未找到对应视频源配置')
+    const needsRelink = resolvedSourceCode.startsWith('sub:')
 
     const title = isRouteInvalid
       ? '这个播放地址不可用'
@@ -1447,8 +1519,8 @@ export default function UnifiedPlayer() {
           }
       : isSourceConfigIssue
         ? {
-            label: '视频源设置',
-            to: '/settings/source',
+            label: needsRelink ? '重新关联视频源' : '视频源设置',
+            to: needsRelink ? '/settings/source#source-links' : '/settings/source',
             variant: 'outline' as const,
           }
         : detailLink
@@ -1489,7 +1561,7 @@ export default function UnifiedPlayer() {
     )
   }
 
-  if (shouldShowLoading) {
+  if (shouldShowLoading || (!detail && !primaryError && resolvedSourceCode && resolvedVodId)) {
     return <PlayerLoadingSkeleton mode={loadingMode} />
   }
 
@@ -1501,8 +1573,30 @@ export default function UnifiedPlayer() {
     return renderErrorState(error || '无法获取播放信息')
   }
 
+  if (selectedEpisode < 0) {
+    return (
+      <SourceEpisodeDialog
+        detail={detail}
+        reason="当前视频源中无法确认上次观看的剧集"
+        onSelect={index => {
+          pendingSeekRef.current = 0
+          navigate(buildCurrentPlayPath(index), { replace: true, state: playbackState })
+        }}
+        onCancel={() => navigate(-1)}
+      />
+    )
+  }
+
   return (
     <div className="space-y-4 md:space-y-5">
+      {sourceSwitch.choice && (
+        <SourceEpisodeDialog
+          detail={sourceSwitch.choice.detail}
+          reason={sourceSwitch.choice.reason}
+          onSelect={sourceSwitch.choose}
+          onCancel={sourceSwitch.dismiss}
+        />
+      )}
       {isTmdbRoute && (
         <PlayerHeroSection
           modeLabel={modeLabel}
@@ -1529,6 +1623,10 @@ export default function UnifiedPlayer() {
           <section className="relative overflow-hidden rounded-lg border border-border/60 bg-popover">
             <div
               id="player"
+              data-tv-player=""
+              tabIndex={0}
+              role="region"
+              aria-label="播放或暂停"
               ref={containerRef}
               className="aspect-video min-h-[180px] w-full bg-popover sm:h-[clamp(240px,56vw,74vh)] sm:min-h-[220px] sm:aspect-auto [&_.art-video-player]:!h-full [&_.art-video-player]:!w-full [&_.artplayer-app]:!h-full [&_.artplayer-app]:!w-full [&_video]:!h-full [&_video]:!w-full"
             />
@@ -1608,7 +1706,7 @@ export default function UnifiedPlayer() {
                 ))}
               </div>
             )}
-            {isDetailRefreshing && (
+            {sourceSwitch.checking && (
               <div className="absolute inset-0 z-20 flex items-center justify-center bg-popover/80">
                 <div className="flex items-center gap-2 rounded-full bg-popover px-3 py-1.5 text-sm text-popover-foreground">
                   <Spinner size="sm" />
@@ -1617,10 +1715,54 @@ export default function UnifiedPlayer() {
               </div>
             )}
           </section>
+          <div className="flex flex-wrap items-center gap-2">
+            <EpisodeProbe
+              current={detail}
+              currentSourceCode={resolvedSourceCode}
+              currentVodId={resolvedVodId}
+              options={sourceOptions}
+              selected={selectedEpisode}
+              season={tmdbSeasonNumberForHistory}
+              movie={movie}
+            />
+            <EpisodeSkip
+              art={activeArt}
+              ruleKey={isTmdbRoute
+                ? currentTmdbSelectionScopeKey
+                : JSON.stringify(['cms', sourceConfig?.id, resolvedVodId])}
+              episodeIndex={selectedEpisode}
+              autoNext={playback.isAutoPlayEnabled}
+            />
+            {recovery.phase && (
+              <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted-foreground">{{
+                  retrying: '播放中断，正在重试当前线路',
+                  failed: '当前线路加载失败',
+                  checking: '正在确认备用源的剧集',
+                  switched: '已切换到同集备用源',
+                  unavailable: '未能确认同集，请手动换源',
+                  restored: '已回到原线路',
+                }[recovery.phase]}</span>
+                {recovery.help && <span>{recovery.help}</span>}
+                {recovery.switchSource && (
+                  <Button size="sm" onClick={recovery.switchSource}>换源续播</Button>
+                )}
+                {recovery.undo && (
+                  <Button size="sm" variant="outline" onClick={recovery.undo}>撤回换源</Button>
+                )}
+                {(recovery.phase === 'failed' || recovery.phase === 'unavailable') && (
+                  <Button size="sm" variant="outline" onClick={recovery.retry}>重试当前线路</Button>
+                )}
+                {recovery.phase === 'checking' && (
+                  <Button size="sm" variant="ghost" onClick={recovery.cancel}>取消</Button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <aside className="min-w-0 xl:sticky xl:top-20 xl:h-[clamp(240px,56vw,74vh)] xl:min-h-[220px] xl:pr-1">
-          {isCmsRoute ? (
+          {isCmsRoute && !hasCmsChoices ? (
             <section className="space-y-3 rounded-lg border border-border/60 bg-card/55 p-3 md:p-4 xl:h-full xl:min-h-0">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold">选集</h2>
@@ -1654,6 +1796,7 @@ export default function UnifiedPlayer() {
                   <button
                     type="button"
                     aria-label="展开或收起换源面板"
+                    data-tv-panel="sources"
                     className="flex min-w-0 w-full items-center justify-between gap-2 px-3 py-3 text-sm font-semibold md:px-4"
                   >
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -1683,6 +1826,7 @@ export default function UnifiedPlayer() {
                             className="min-w-0 max-w-full justify-between rounded-full sm:w-auto sm:max-w-[240px]"
                             aria-current={active ? 'true' : undefined}
                             aria-label={`切换到视频源 ${option.sourceName}`}
+                            data-tv-source={option.sourceCode}
                             onClick={() => handleSourceChange(option.sourceCode)}
                           >
                             <span className="truncate">{option.sourceName}</span>
@@ -1756,12 +1900,13 @@ export default function UnifiedPlayer() {
                     <button
                       type="button"
                       aria-label="展开或收起选集面板"
+                      data-tv-panel="episodes"
                       className="flex min-w-0 w-full items-center justify-between gap-2 px-3 py-3 text-sm font-semibold md:px-4"
                     >
                       <span className="flex min-w-0 items-center gap-1.5">
                         <span className="shrink-0">选集</span>
                         <span className="text-muted-foreground truncate text-xs">
-                          第 {selectedEpisode + 1} 集 / 共 {detail.episodes.length} 集
+                          {episodes[selectedEpisode]} / 共 {detail.episodes.length} 集
                         </span>
                       </span>
                       <ChevronDown
