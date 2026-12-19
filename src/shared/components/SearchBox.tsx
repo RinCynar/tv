@@ -203,25 +203,31 @@ export default function SearchBox({ onMobileSearchChange }: SearchBoxProps) {
         {/* 移动端展开的搜索框 */}
         <Popover open={shouldShowDropdown && isMobileSearchOpen}>
           <PopoverAnchor asChild>
-            <SearchField
+            <div
+              inert={!isMobileSearchOpen}
+              aria-hidden={!isMobileSearchOpen}
               className={`absolute right-4 left-12 sm:hidden transition-all duration-300 ease-out ${
                 isMobileSearchOpen
                   ? 'scale-100 opacity-100'
                   : 'pointer-events-none scale-95 opacity-0'
               }`}
-              size="md"
-              placeholder="搜索"
-              inputRef={mobileInputRef}
-              value={inputContent}
-              onValueChange={handleInputChange}
-              onSearch={handleSearch}
-              onClear={clearSuggestions}
-              onKeyDown={handleKeyDown}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-              motionLayoutId="mobile-search-icon"
-              motionIconVisible={isMobileSearchOpen}
-            />
+            >
+              <SearchField
+                className="w-full"
+                size="md"
+                placeholder="搜索"
+                inputRef={mobileInputRef}
+                value={inputContent}
+                onValueChange={handleInputChange}
+                onSearch={handleSearch}
+                onClear={clearSuggestions}
+                onKeyDown={handleKeyDown}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                motionLayoutId="mobile-search-icon"
+                motionIconVisible={isMobileSearchOpen}
+              />
+            </div>
           </PopoverAnchor>
           <PopoverContent
             className="w-[calc(100vw-64px)] p-0"

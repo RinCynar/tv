@@ -26,7 +26,7 @@ export function DirectResultCard({ card }: { card: DirectCard }) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="bg-background/95 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1 right-1 flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium shadow-sm focus-visible:ring-2"
+              className="bg-surface-container-high text-foreground hover:bg-surface-container-highest focus-visible:ring-ring absolute top-1 right-1 flex h-7 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium focus-visible:ring-2"
               aria-label={`选择《${item.vod_name}》的播放源`}
               data-tv-secondary=""
             >

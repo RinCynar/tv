@@ -28,7 +28,7 @@ export function DirectResultFilters({ sources, years, value, onChange }: Props) 
             className={cn(
               'focus-visible:ring-ring rounded-full px-3 py-1 text-xs font-medium focus-visible:ring-2',
               value.grouped === grouped
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-surface-container text-foreground'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

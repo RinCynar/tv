@@ -35,7 +35,7 @@ export function SelectionToolbar({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.2 }}
-          className="bg-background/95 border-border absolute inset-x-3 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 rounded-xl border p-3 shadow-lg backdrop-blur-md md:inset-x-auto md:bottom-8 md:left-1/2 md:flex md:max-w-[calc(100%-3rem)] md:-translate-x-1/2 md:items-center md:gap-4"
+          className="bg-surface-container-high border-border absolute inset-x-3 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 rounded-xl border p-3 md:inset-x-auto md:bottom-8 md:left-1/2 md:flex md:max-w-[calc(100%-3rem)] md:-translate-x-1/2 md:items-center md:gap-4"
         >
           <div className="mb-2 flex min-w-0 items-center justify-between gap-3 md:mb-0">
             <span
