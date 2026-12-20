@@ -34,7 +34,9 @@
   --settings-nav-selected: var(--accent);
   --settings-success: var(--mod-system);
   --settings-quiet: var(--muted-foreground);
-  --ring: var(--ring);
+  /* R9.3：设置页浮层与表单控件一律无阴影，层级用色阶与描边表达。
+     覆盖 ui 基础组件自带的 shadow-*，不改动基础组件本身。 */
+  box-shadow: none;
   color-scheme: light;
 }
 
@@ -52,21 +54,13 @@
         [data-slot='tooltip-content']
       )
   ) {
-  --background: var(--background);
-  --foreground: var(--foreground);
-  --card: var(--card);
-  --muted-foreground: var(--muted-foreground);
-  --primary: var(--primary);
-  --primary-foreground: var(--primary-foreground);
-  --accent: var(--accent);
-  --destructive: var(--destructive);
-  --border: var(--border);
   --settings-field: var(--surface-container);
   --settings-highlight: var(--mod-profile);
   --settings-nav-foreground: var(--accent-foreground);
   --settings-nav-selected: var(--accent);
   --settings-success: var(--mod-system);
   --settings-quiet: var(--muted-foreground);
+  box-shadow: none;
   color-scheme: dark;
 }
 
@@ -74,20 +68,20 @@
   background: var(--background);
 }
 
-:root:not(.dark)
-  body:has(.settings-canvas)
+/* R9.3：设置页范围内一律无阴影（含表单控件与浮层的基础 shadow-*、
+   焦点环占位阴影），层级用色阶与描边表达；不改动 ui 基础组件本身。 */
+.settings-canvas,
+.settings-canvas * {
+  box-shadow: none;
+}
+
+/* 遮罩层与主题无关，统一用前景色混合出 72% 的黑色遮罩（light/dark 一致）。 */
+body:has(.settings-canvas)
   :is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay']) {
-  background: rgb(0 0 0 / 72%);
+  background: color-mix(in srgb, var(--foreground) 72%, transparent);
 }
 
-:root:not(.dark)
-  body:has(.settings-canvas)
-  :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
-  background: var(--card);
-}
-
-:root:not(.dark)
-  body:has(.settings-canvas)
+body:has(.settings-canvas)
   :is([data-slot='dialog-content'], [data-slot='alert-dialog-content'])
   :is([data-slot='input'], [data-slot='select-trigger'], [data-slot='textarea']) {
   background: var(--settings-field);
@@ -103,25 +97,17 @@
 }
 
 .settings-category[aria-current='page'] {
-  background: color-mix(in srgb, var(--settings-highlight) 12%, var(--background));
-  color: var(--settings-highlight);
-}
-
-.settings-category[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  bottom: 0.25rem;
-  width: 1rem;
-  height: 2px;
-  border-radius: 999px;
-  background: currentColor;
+  background: var(--settings-nav-selected);
+  color: var(--settings-nav-foreground);
 }
 
 .settings-content {
   container-type: inline-size;
 }
 
-.settings-section-body:has(> [data-settings-item]) {
+/* 共享卡片：每个分区正文固定使用同一张卡片（1px 描边 + 圆角 + 卡片底色），
+   内部行元素贴边排列，保证所有设置页视觉语言一致。 */
+.settings-section-body {
   padding-inline: 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -169,33 +155,17 @@
   accent-color: var(--foreground);
 }
 
+/* 播放器预览胶片框：保留预览视觉，改用 Tokyo Night 色阶令牌，去掉阴影（R9.3）。 */
 .settings-film {
-  --settings-film-muted: #b1a89b;
-  --settings-film-field: #292620;
-  --settings-film-edge: 255 246 215;
-  --settings-film-notch-shadow: #090806;
-  color-scheme: dark;
-  background: #0d0c0b;
-  color: #f4f0e7;
-  box-shadow:
-    inset 0 1px rgb(var(--settings-film-edge) / 15%),
-    inset 0 -2px rgb(0 0 0 / 75%);
-}
-
-:root:not(.dark) .settings-film {
-  --settings-film-muted: oklch(0.708 0 0);
-  --settings-film-field: oklch(0.269 0 0);
-  --settings-film-edge: 255 255 255;
-  --settings-film-notch-shadow: #080808;
-  background: oklch(0.145 0 0);
-  color: oklch(0.985 0 0);
+  --settings-film-muted: var(--muted-foreground);
+  --settings-film-field: var(--surface-container);
+  background: var(--surface-container-highest);
+  color: var(--foreground);
+  border: 1px solid var(--border);
 }
 
 .settings-film-notch {
   background: var(--settings-film-field);
-  box-shadow:
-    0 1px rgb(var(--settings-film-edge) / 14%),
-    inset 0 1px var(--settings-film-notch-shadow);
 }
 
 .settings-source-heading {
@@ -247,15 +217,6 @@
   .settings-canvas {
     --settings-display:
       'Barlow Condensed', 'PingFang SC', Inter, ui-sans-serif, system-ui, sans-serif;
-  }
-
-  .settings-category[aria-current='page'] {
-    background: var(--settings-nav-selected);
-    color: var(--settings-nav-foreground);
-  }
-
-  .settings-category[aria-current='page']::after {
-    content: none;
   }
 }
 

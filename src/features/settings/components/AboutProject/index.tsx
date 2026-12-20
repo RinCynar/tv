@@ -7,7 +7,7 @@ export default function AboutProject() {
   const { setChangelogOpen } = useUpdateStore()
   const latestUpdate = RELEASES[0]
   const resourceClass =
-    'hover:bg-card focus-visible:ring-ring flex min-h-[72px] w-full items-center gap-4 rounded-md px-3 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset'
+    'hover:bg-muted focus-visible:ring-ring flex min-h-[72px] w-full items-center gap-4 rounded-md px-3 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset'
 
   return (
     <SettingsPageShell title="关于" description="查看 Ouonnki TV 的版本记录、源代码和配置文档。">
@@ -30,7 +30,7 @@ export default function AboutProject() {
       </section>
 
       <SettingsSection title="版本与资源">
-        <div className="divide-border divide-y">
+        <div>
           <button type="button" onClick={() => setChangelogOpen(true)} className={resourceClass}>
             <History aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
             <div className="min-w-0 flex-1 space-y-1">

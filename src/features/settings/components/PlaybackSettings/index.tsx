@@ -164,7 +164,7 @@ export default function PlaybackSettings() {
         </div>
       </div>
 
-      <details className="group border-border border-t">
+      <details className="group">
         <summary className="focus-visible:ring-ring flex min-h-14 cursor-pointer list-none items-center justify-between rounded-md text-sm font-semibold outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
           高级播放选项
           <ChevronDown
@@ -172,7 +172,7 @@ export default function PlaybackSettings() {
             className="text-muted-foreground size-4 group-open:rotate-180"
           />
         </summary>
-        <p className="text-muted-foreground mb-3 text-xs">修改后下次打开播放页生效。</p>
+        <p className="text-muted-foreground px-4 pt-3 text-xs">修改后下次打开播放页生效。</p>
         <div className="settings-section-body divide-border divide-y">
           <SettingsItem
             title="循环播放"

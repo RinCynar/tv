@@ -158,7 +158,7 @@ export default function SystemSettings() {
                 接口与图片地址
                 <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
               </summary>
-              <div className="divide-border divide-y">
+              <div>
                 <SettingsItem
                   title="TMDB API Base URL"
                   description="支持绝对或相对路径，留空回退默认地址。"

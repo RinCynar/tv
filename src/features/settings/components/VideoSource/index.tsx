@@ -247,7 +247,7 @@ export default function VideoSource() {
         </>
       }
     >
-      <div className="bg-card border-border flex items-center justify-between gap-2 rounded-lg border px-4 py-3 sm:px-6 sm:py-4">
+      <div className="border-border flex items-center justify-between gap-2 rounded-lg border bg-card px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Radio
             aria-hidden="true"
@@ -336,7 +336,7 @@ export default function VideoSource() {
         }
       >
         {videoAPIs.length === 0 ? (
-          <div className="bg-card border-border flex flex-col items-center rounded-lg border px-4 py-5 text-center">
+          <div className="flex flex-col items-center px-4 py-5 text-center">
             <Database aria-hidden="true" className="text-muted-foreground/50 mb-3 size-8" />
             <p className="text-sm font-medium">还没有视频源</p>
             <p className="text-muted-foreground mt-2 max-w-sm text-xs leading-5">
@@ -358,7 +358,7 @@ export default function VideoSource() {
                 items={videoAPIs.map(s => s.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="border-border border-y">
+                <div className="border-border border-b">
                   <div
                     aria-hidden="true"
                     className="settings-source-heading text-muted-foreground border-border border-b py-3 pr-2 pl-8 text-xs"
@@ -379,7 +379,7 @@ export default function VideoSource() {
               </SortableContext>
             </DndContext>
             {/* 已启用统计 + 拖拽排序提示 */}
-            <p className="text-muted-foreground flex items-center gap-1.5 border-t-0 pt-3 text-xs">
+            <p className="text-muted-foreground flex items-center gap-1.5 px-4 pt-3 pb-4 text-xs">
               <GripVertical className="size-3 shrink-0" />
               <span>拖动手柄调整顺序，也可聚焦手柄后按空格及方向键排序</span>
             </p>

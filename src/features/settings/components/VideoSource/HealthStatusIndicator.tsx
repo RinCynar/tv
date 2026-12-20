@@ -36,7 +36,7 @@ const STATUS_LABELS: Record<HealthStatus, string> = {
 
 function latencyDotColor(ms: number) {
   if (ms < 500) return 'bg-[var(--settings-success)]'
-  if (ms < 1500) return 'bg-[var(--settings-highlight)]'
+  if (ms < 1500) return 'bg-[var(--mod-about)]'
   return 'bg-destructive'
 }
 
