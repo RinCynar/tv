@@ -27,56 +27,74 @@ describe('morph-loading shape-morphing indicator', () => {
     expect(css).not.toContain('@keyframes progress-indeterminate')
   })
 
-  it('renders the seven official M3 shapes as closed SVG paths, not border-radius', () => {
-    for (const shape of [
-      'SoftBurst',
-      'Cookie9Sided',
-      'Pentagon',
-      'Pill',
-      'Sunny',
-      'Cookie4Sided',
-      'Oval',
-    ]) {
-      expect(indicatorSource).toContain(shape)
-    }
-    // Seven closed SVG path definitions (the shape polygon entries).
-    const pathBlocks = indicatorSource.match(/^\s+\[\[/gm) ?? []
-    expect(pathBlocks.length).toBeGreaterThanOrEqual(7)
-    // The shape is an SVG path, not a border-radius blob.
-    expect(indicatorSource).toContain('<path d={d}')
-    expect(indicatorSource).toContain('viewBox="0 0 1 1"')
+  it('renders the six polar-sampled reference shapes with 160-point sampling', () => {
+    // The reference shape set: circle, 8-lobe, rounded square, 5-lobe,
+    // rounded hexagon, 12-lobe, built from the reference polar generators.
+    expect(indicatorSource).toContain('samplePolarShape')
+    expect(indicatorSource).toContain('SEGMENTS = 160')
+    expect(indicatorSource).toContain('lobeFn(8, 0.14)')
+    expect(indicatorSource).toContain('roundedPolygonFn(4, 0.36)')
+    expect(indicatorSource).toContain('lobeFn(5, 0.22)')
+    expect(indicatorSource).toContain('roundedPolygonFn(6, 0.32)')
+    expect(indicatorSource).toContain('lobeFn(12, 0.11)')
+    // The shape is a morphed SVG path, not a border-radius blob.
+    expect(indicatorSource).toMatch(/<path\s+[^>]*d=\{d\}/)
+    expect(indicatorSource).toContain('REFERENCE_UNITS = 112')
   })
 
-  it('morphs with a spring and rotates the whole indicator uniformly linearly', () => {
-    // Spring-driven path morph (Compose-style spring).
-    expect(indicatorSource).toMatch(/type: 'spring'/)
-    expect(indicatorSource).toContain('stiffness')
-    expect(indicatorSource).toContain('damping')
-    // Uniform linear rotation at the official ~4666ms turn.
-    expect(indicatorSource).toContain('type: \'tween\'')
-    expect(indicatorSource).toContain('ease: \'linear\'')
-    expect(indicatorSource).toContain('ROTATION_MS')
-    expect(indicatorSource).toContain('4666')
+  it('morphs on the reference spring and adds a 90-degree spring kick per step', () => {
+    // Underdamped spring step response (overshoots past the target).
+    expect(indicatorSource).toContain('springStep')
+    // Reference morph spring: stiffness 220, damping ratio 0.58; step 0.65s.
+    expect(indicatorSource).toContain('MORPH_STIFFNESS = 220')
+    expect(indicatorSource).toContain('MORPH_DAMPING = 0.58')
+    expect(indicatorSource).toContain('STEP_DURATION = 0.65')
+    // Continuous base spin 1.25 rad/s plus a PI/2 spring kick per shape
+    // change on a 180 / 0.65 rotation spring.
+    expect(indicatorSource).toContain('BASE_SPIN_SPEED = 1.25')
+    expect(indicatorSource).toContain('ROT_PER_STEP = Math.PI / 2')
+    expect(indicatorSource).toContain('ROT_STIFFNESS = 180')
+    expect(indicatorSource).toContain('ROT_DAMPING = 0.65')
   })
 
-  it('holds the first frame under prefers-reduced-motion and uses the primary token', () => {
-    expect(indicatorSource).toContain('useReducedMotion')
-    // First frame held: the initial path is the first official shape.
-    expect(indicatorSource).toContain('FIRST_PATH')
-    expect(indicatorSource).toContain('reduceMotion')
-    // Fill color comes from the primary theme token.
+  it('renders the contained disc behind the shape with token colors only', () => {
+    // Contained geometry: a circular container disc behind the morphing shape
+    // at the reference fractions (container 0.45, shape 0.26 of min side).
+    expect(indicatorSource).toContain('<circle')
+    expect(indicatorSource).toContain('fill-surface-container-high')
+    expect(indicatorSource).toContain('CONTAINER_RADIUS = 0.45')
+    expect(indicatorSource).toContain('SHAPE_RADIUS = 0.26')
+    expect(indicatorSource).toContain('fill-surface-container-high')
+    // Token colors only (R9.2): shape fills with the primary token via
+    // currentColor, container disc with the low-chroma surface-container
+    // token. No hardcoded colors.
     expect(indicatorSource).toContain('text-primary')
     expect(indicatorSource).toContain('currentColor')
+    expect(indicatorSource).not.toMatch(/#[0-9a-fA-F]{3,8}/)
+    expect(indicatorSource).not.toMatch(/\brgba?\(/)
+    expect(indicatorSource).not.toMatch(/oklch\(/)
+    // No shadow, blur, or backdrop effects (R9.3).
+    expect(indicatorSource).not.toContain('shadow')
+    expect(indicatorSource).not.toContain('blur')
+  })
+
+  it('holds the first frame under prefers-reduced-motion', () => {
+    expect(indicatorSource).toContain('useReducedMotion')
+    // Static first frame: the initial path and rotation come from the frame
+    // at elapsed 0; the rAF loop never starts under reduced motion.
+    expect(indicatorSource).toContain('FIRST_FRAME')
+    expect(indicatorSource).toContain('reduceMotion')
+    expect(indicatorSource).toContain('if (reduceMotionValue)')
   })
 })
 
 describe('Spinner indicator', () => {
-  it('renders the official M3 shape indicator, not a circular spinner', () => {
+  it('renders the contained M3 shape indicator, not a circular spinner', () => {
     const html = renderToStaticMarkup(createElement(Spinner, { size: 'md' }))
 
     // The SVG shape indicator with the primary token and a status role.
     expect(html).toContain('<svg')
-    expect(html).toContain('viewBox="0 0 1 1"')
+    expect(html).toContain('viewBox="0 0 112 112"')
     expect(html).toContain('text-primary')
     expect(html).toContain('role="status"')
     // No circular spinner or border-radius morph remains.
