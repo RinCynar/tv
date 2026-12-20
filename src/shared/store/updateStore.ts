@@ -33,9 +33,9 @@ export const APP_VERSION: string = __APP_VERSION__
 
 /**
  * UI 展示的构建标签。上游版本号保持机器可比较（semver），本分支据此加 R 后缀，
- * 见 Commander 版本编号规则（2.6.0R1 = 上游 2.6.0 + R1）。
+ * 见 Commander 版本编号规则（R 后缀随每轮发布递增，如 2.6.0R2 = 上游 2.6.0 + R2）。
  */
-export const DISPLAY_VERSION = `${APP_VERSION}R1`
+export const DISPLAY_VERSION = `${APP_VERSION}R2`
 
 const formatDate = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString('zh-CN', {
