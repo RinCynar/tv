@@ -48,7 +48,7 @@ export default function PersonalConfig() {
   }
   return (
     <SettingsPageShell title="个人配置" description="选择要备份的数据，或从已有备份恢复。">
-      <div className="border-border bg-card flex items-center gap-4 rounded-lg border p-5 sm:px-6">
+      <div className="border-border bg-surface-container-lowest flex items-center gap-4 rounded-lg border p-5 sm:px-6">
         <FileJson aria-hidden="true" className="text-muted-foreground size-8 shrink-0" />
         <div className="min-w-0 space-y-1">
           <p className="settings-display text-lg font-semibold">JSON 配置备份</p>

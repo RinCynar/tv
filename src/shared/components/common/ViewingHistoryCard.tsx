@@ -145,8 +145,8 @@ export function ViewingHistoryCard({
     <div
       className={cn(
         selectionMode
-          ? 'relative cursor-pointer overflow-hidden rounded-lg border border-border/50 bg-card'
-          : 'relative cursor-pointer overflow-hidden rounded-lg border border-border/50 bg-card',
+          ? 'relative cursor-pointer overflow-hidden rounded-lg border border-border/50 bg-surface-container-lowest'
+          : 'relative cursor-pointer overflow-hidden rounded-lg border border-border/50 bg-surface-container-lowest',
         selected && 'ring-primary ring-offset-background ring-2 ring-offset-2',
       )}
     >

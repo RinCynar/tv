@@ -10,7 +10,7 @@ export function PlayerLoadingSkeleton({ mode = 'tmdb' }: PlayerLoadingSkeletonPr
   return (
     <div className="space-y-4 md:space-y-5">
       {isTmdbMode && (
-        <section className="relative overflow-hidden rounded-lg border border-border/60 bg-card/45">
+        <section className="relative overflow-hidden rounded-lg border border-border/60 bg-surface-container-lowest">
           <div className="absolute inset-0 bg-gradient-to-br from-muted/40 via-transparent to-muted/20" />
 
           <div className="relative z-10 flex min-h-[235px] flex-col justify-end p-3.5 pt-14 sm:min-h-[280px] sm:p-4 sm:pt-16 md:min-h-[340px] md:p-6 md:pt-16 lg:min-h-[400px] lg:p-7 lg:pt-20">
@@ -43,28 +43,28 @@ export function PlayerLoadingSkeleton({ mode = 'tmdb' }: PlayerLoadingSkeletonPr
       )}
 
       <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="overflow-hidden rounded-lg border border-border/60 bg-card">
+        <section className="overflow-hidden rounded-lg border border-border/60 bg-surface-container-lowest">
           <Skeleton className="aspect-video min-h-[180px] w-full sm:h-[clamp(240px,56vw,74vh)] sm:min-h-[220px] sm:aspect-auto" />
         </section>
 
         <aside className="xl:sticky xl:top-20 xl:h-[clamp(240px,56vw,74vh)] xl:min-h-[220px] xl:pr-1">
           {isTmdbMode ? (
             <div className="space-y-3 xl:flex xl:h-full xl:flex-col xl:gap-3 xl:space-y-0">
-              <section className="overflow-hidden rounded-lg border border-border/60 bg-card/55">
+              <section className="overflow-hidden rounded-lg border border-border/60 bg-surface-container-lowest">
                 <div className="flex h-11 items-center justify-between px-3 md:px-4">
                   <Skeleton className="h-4 w-20" />
                   <Skeleton className="h-4 w-4 rounded-full" />
                 </div>
               </section>
 
-              <section className="overflow-hidden rounded-lg border border-border/60 bg-card/55">
+              <section className="overflow-hidden rounded-lg border border-border/60 bg-surface-container-lowest">
                 <div className="flex h-11 items-center justify-between px-3 md:px-4">
                   <Skeleton className="h-4 w-16" />
                   <Skeleton className="h-4 w-4 rounded-full" />
                 </div>
               </section>
 
-              <section className="overflow-hidden rounded-lg border border-border/60 bg-card/55 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
+              <section className="overflow-hidden rounded-lg border border-border/60 bg-surface-container-lowest xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
                 <div className="flex h-11 items-center justify-between border-b border-border/45 px-3 md:px-4">
                   <Skeleton className="h-4 w-28" />
                   <Skeleton className="h-4 w-4 rounded-full" />
@@ -77,7 +77,7 @@ export function PlayerLoadingSkeleton({ mode = 'tmdb' }: PlayerLoadingSkeletonPr
               </section>
             </div>
           ) : (
-            <section className="space-y-3 rounded-lg border border-border/60 bg-card/55 p-3 md:p-4 xl:h-full xl:min-h-0">
+            <section className="space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-3 md:p-4 xl:h-full xl:min-h-0">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-6 w-24" />
                 <Skeleton className="h-5 w-20 rounded-full" />
@@ -92,7 +92,7 @@ export function PlayerLoadingSkeleton({ mode = 'tmdb' }: PlayerLoadingSkeletonPr
         </aside>
       </section>
 
-      <section className="space-y-3 rounded-lg border border-border/60 bg-card/45 p-4 md:p-5">
+      <section className="space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-4 md:p-5">
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-6 w-24" />
           <Skeleton className="h-7 w-16 rounded-full" />
@@ -131,7 +131,7 @@ export function PlayerLoadingSkeleton({ mode = 'tmdb' }: PlayerLoadingSkeletonPr
       </section>
 
       {isTmdbMode && (
-        <section className="space-y-3 rounded-lg border border-border/60 bg-card/45 p-4 md:p-5">
+        <section className="space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-4 md:p-5">
           <div className="flex items-center justify-between">
             <Skeleton className="h-6 w-28" />
             <Skeleton className="h-4 w-20" />

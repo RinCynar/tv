@@ -397,7 +397,7 @@ export default function SubscriptionManager() {
         }
       >
         {subscriptions.length === 0 ? (
-          <div className="border-border flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-5">
+          <div className="border-border flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-surface-container-lowest px-4 py-5">
             <div className="space-y-1.5">
               <p className="text-sm font-medium">让视频源自动保持更新</p>
               <p className="text-muted-foreground text-xs leading-5">
@@ -409,7 +409,7 @@ export default function SubscriptionManager() {
             </Button>
           </div>
         ) : (
-          <div className="border-border divide-border divide-y rounded-lg border bg-card">
+          <div className="border-border divide-border divide-y rounded-lg border bg-surface-container-lowest">
             {subscriptions.map(sub => (
               <SubscriptionCard key={sub.id} subscription={sub} />
             ))}

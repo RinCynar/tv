@@ -247,7 +247,7 @@ export default function VideoSource() {
         </>
       }
     >
-      <div className="border-border flex items-center justify-between gap-2 rounded-lg border bg-card px-4 py-3 sm:px-6 sm:py-4">
+      <div className="border-border flex items-center justify-between gap-2 rounded-lg border bg-surface-container-lowest px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Radio
             aria-hidden="true"

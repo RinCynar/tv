@@ -95,7 +95,7 @@ export function PlayerHeroSection({
           </div>
 
           {posterPath ? (
-            <div className="hidden overflow-hidden rounded-lg border border-border bg-surface-container lg:block">
+            <div className="hidden overflow-hidden rounded-lg border border-border bg-surface-container-lowest lg:block">
               <img src={getPosterUrl(posterPath, 'w342')} alt={title} className="aspect-[2/3] w-full object-cover" />
             </div>
           ) : (

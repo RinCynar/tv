@@ -51,8 +51,8 @@ export function PlayerEpisodePanel({
   episodeProgressMap,
 }: PlayerEpisodePanelProps) {
   const sectionClassName = fillHeight
-    ? 'h-full space-y-3 rounded-lg border border-border/60 bg-card/50 p-3 md:flex md:flex-col md:space-y-3 md:p-4'
-    : 'space-y-3 rounded-lg border border-border/60 bg-card/50 p-3 md:p-4'
+    ? 'h-full space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-3 md:flex md:flex-col md:space-y-3 md:p-4'
+    : 'space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-3 md:p-4'
 
   const listClassName = compact
     ? 'grid grid-cols-2 gap-2'

@@ -13,7 +13,7 @@ export function Surface({
   return (
     <Component
       data-slot="surface"
-      className={cn('border-border bg-surface-container-low rounded-lg border', className)}
+      className={cn('border-border bg-surface-container-lowest rounded-lg border', className)}
       {...props}
     />
   )

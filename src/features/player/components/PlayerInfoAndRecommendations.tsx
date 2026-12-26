@@ -51,7 +51,7 @@ export function PlayerInfoAndRecommendations({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-border/60 bg-card/45 p-4 md:p-5">
+      <section className="rounded-lg border border-border/60 bg-surface-container-lowest p-4 md:p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">影视介绍</h2>
           <div className="flex items-center gap-2">
@@ -176,7 +176,7 @@ export function PlayerInfoAndRecommendations({
       </section>
 
       {showRecommendations && (
-        <section className="space-y-3 rounded-lg border border-border/60 bg-card/45 p-4 md:p-5">
+        <section className="space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-4 md:p-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Clapperboard className="size-4" />

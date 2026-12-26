@@ -266,7 +266,7 @@ export function DetailHeroSection({
           </div>
         </div>
 
-        <div className="hidden w-36 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-container lg:block">
+        <div className="hidden w-36 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-container-lowest lg:block">
           {detail.posterPath ? (
             <img
               src={getPosterUrl(detail.posterPath, 'w342')}

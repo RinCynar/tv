@@ -1461,7 +1461,7 @@ export default function UnifiedPlayer() {
 
   const getPanelClassName = (panel: 'source' | 'season' | 'episode') =>
     cn(
-      'overflow-hidden rounded-lg border border-border/60 bg-card/55 transition-all',
+      'overflow-hidden rounded-lg border border-border/60 bg-surface-container-lowest transition-all',
       activeRightPanel === panel && 'xl:flex xl:min-h-0 xl:flex-1 xl:flex-col',
     )
 
@@ -1763,7 +1763,7 @@ export default function UnifiedPlayer() {
 
         <aside className="min-w-0 xl:sticky xl:top-20 xl:h-[clamp(240px,56vw,74vh)] xl:min-h-[220px] xl:pr-1">
           {isCmsRoute && !hasCmsChoices ? (
-            <section className="space-y-3 rounded-lg border border-border/60 bg-card/55 p-3 md:p-4 xl:h-full xl:min-h-0">
+            <section className="space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-3 md:p-4 xl:h-full xl:min-h-0">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold">选集</h2>
                 <span className="text-muted-foreground text-xs">共 {detail.episodes.length} 集</span>

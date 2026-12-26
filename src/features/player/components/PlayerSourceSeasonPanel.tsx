@@ -32,7 +32,7 @@ export function PlayerSourceSeasonPanel({
   className,
 }: PlayerSourceSeasonPanelProps) {
   return (
-    <section className={cn('space-y-3 rounded-lg border border-border/60 bg-card/55 p-3 md:p-4', className)}>
+    <section className={cn('space-y-3 rounded-lg border border-border/60 bg-surface-container-lowest p-3 md:p-4', className)}>
       {showSourceSection && (
         <article className="space-y-2.5">
           <div className="flex items-center justify-between gap-3">

@@ -26,7 +26,7 @@ export default function SortableVideoSourceCard({ source, onEdit }: SortableVide
       style={style}
       className={cn(
         'group border-border hover:bg-muted relative flex items-center gap-1 border-b pr-2 last:border-b-0',
-        isDragging && 'bg-card z-10 rounded-lg opacity-80',
+        isDragging && 'bg-surface-container-lowest z-10 rounded-lg opacity-80',
       )}
     >
       <button
