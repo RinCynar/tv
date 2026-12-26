@@ -204,9 +204,12 @@ export default function SideBar({
                         />
                       )}
                       {/* M3 导航抽屉选中态：图标置于小型药丸指示器内（次级色调容器）。
-                          药丸本身不参与 layoutId 形变，避免非方形图标在滑动时被拉伸变形。 */}
+                          药丸本身不参与 layoutId 形变，避免非方形图标在滑动时被拉伸变形。
+                          图标模式（icon）下按钮为 32px、内容区仅 16px，28px 药丸在内容区左对齐，
+                          会向右溢出 6px；用 -translate-x-1.5 将药丸水平回移 6px，
+                          使药丸中心与按钮中心（即未选中图标中心）重合。展开态不受影响。 */}
                       {location.pathname === item.url ? (
-                        <span className="bg-sidebar-accent/70 z-1 flex size-7 shrink-0 items-center justify-center rounded-full">
+                        <span className="bg-sidebar-accent/70 z-1 flex size-7 shrink-0 items-center justify-center rounded-full group-data-[collapsible=icon]:-translate-x-1.5">
                           <item.icon className="size-4" />
                         </span>
                       ) : (
