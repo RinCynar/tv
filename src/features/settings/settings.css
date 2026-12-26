@@ -27,8 +27,10 @@
 ) {
   /* 设置页重新以 Tokyo Night 主题变量着色：此处仅补设置页专属语义变量，
      基础主题令牌（--background/--card/--primary 等）继承全局 main.css 的
-     Tokyo Night Day 令牌，保证设置页与其余 UI 同源。 */
-  --settings-field: var(--surface-container);
+     Tokyo Night Day 令牌，保证设置页与其余 UI 同源。
+     表面填充对齐侧栏/顶栏色阶（--sidebar 与 --surface-container-lowest 同值），
+     避免设置页表面比侧栏更亮或更暗。 */
+  --settings-field: var(--surface-container-lowest);
   --settings-highlight: var(--mod-profile);
   --settings-nav-foreground: var(--foreground);
   --settings-nav-selected: var(--accent);
@@ -54,7 +56,7 @@
         [data-slot='tooltip-content']
       )
   ) {
-  --settings-field: var(--surface-container);
+  --settings-field: var(--surface-container-lowest);
   --settings-highlight: var(--mod-profile);
   --settings-nav-foreground: var(--accent-foreground);
   --settings-nav-selected: var(--accent);
@@ -106,12 +108,14 @@ body:has(.settings-canvas)
 }
 
 /* 共享卡片：每个分区正文固定使用同一张卡片（1px 描边 + 圆角 + 卡片底色），
-   内部行元素贴边排列，保证所有设置页视觉语言一致。 */
+   内部行元素贴边排列，保证所有设置页视觉语言一致。
+   卡片底色取侧栏/顶栏同一色阶（--surface-container-lowest 即 --sidebar），
+   避免设置页分区卡片比侧栏更亮。 */
 .settings-section-body {
   padding-inline: 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--surface-container-lowest);
 }
 
 .settings-canvas .settings-category {
@@ -155,11 +159,12 @@ body:has(.settings-canvas)
   accent-color: var(--foreground);
 }
 
-/* 播放器预览胶片框：保留预览视觉，改用 Tokyo Night 色阶令牌，去掉阴影（R9.3）。 */
+/* 播放器预览胶片框：保留预览视觉，改用 Tokyo Night 色阶令牌，去掉阴影（R9.3）。
+   表面填充对齐侧栏色阶（--surface-container-lowest 即 --sidebar），不再比侧栏更亮。 */
 .settings-film {
   --settings-film-muted: var(--muted-foreground);
-  --settings-film-field: var(--surface-container);
-  background: var(--surface-container-highest);
+  --settings-film-field: var(--surface-container-lowest);
+  background: var(--surface-container-lowest);
   color: var(--foreground);
   border: 1px solid var(--border);
 }
